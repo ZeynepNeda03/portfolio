@@ -30,11 +30,22 @@ const CSS = `
 @import url('https://api.fontshare.com/v2/css?f[]=satoshi@500;600&display=swap');
 
 :root { --black: #161616; --tile: #d9d9d9; --panel: #E6E4E3; }
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html, body, #root { width: 100%; max-width: none; background: var(--bg); }
-
-/* Layout */
-.page { width: 100%; min-height: 100vh; background: var(--bg); color: var(--black); font-family: 'Satoshi', sans-serif; font-weight: 500; }
+.eeg-page,
+.eeg-page * ,
+.eeg-page *::before,
+.eeg-page *::after {
+  box-sizing: border-box;
+}
+.eeg-page {
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  color: var(--black);
+  font-family: 'Satoshi', sans-serif;
+  font-weight: 500;
+  background: var(--bg);
+}
+  
 .detail-content { width: 100%; max-width: 960px; min-width: 0; margin: 0 auto; padding-bottom: 120px; }
 .cover { aspect-ratio: 16 / 10; background: var(--tile); }
 .part { display: flex; flex-direction: column; gap: 10px; margin-bottom: 80px; }
@@ -185,7 +196,7 @@ export default function CaseStudy() {
   const current = ITERATIONS[active];
 
   return (
-    <div className="page" ref={pageRef}>
+    <div className="eeg-page" ref={pageRef}>
       <style>{CSS}</style>
 
       <article className="detail-content">

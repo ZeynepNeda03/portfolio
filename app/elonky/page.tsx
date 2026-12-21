@@ -9,7 +9,6 @@ const CSS = `
 ${FONT_IMPORT}
 
 :root {
-  --bg: #F2F0EF;
   --black: #161616;
   --blue: #1A1AFF;
   --gray: #F5F5F5;
@@ -20,19 +19,23 @@ ${FONT_IMPORT}
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body, #root { width: 100%; max-width: none; }
 
-.page {
+/* Replace this in Elonky.jsx: */
+/* - { box-sizing: border-box; margin: 0; padding: 0; } */
+/* html, body, #root { width: 100%; max-width: none; } */
+
+/* With scoped styles inside .page: */
+.elonky-page,
+.elonky-page * {
+  box-sizing: border-box;
+}
+
+.elonky-page {
   width: 100%;
   min-height: 100vh;
   background: var(--bg);
   color: var(--black);
   font-family: 'Satoshi', sans-serif;
   font-weight: 500;
-}
-
-/* NAV / HEADER */
-.detail-nav {
-  width: 100%;
-  padding: 32px 42px;
 }
 
 .back-link {
@@ -46,13 +49,6 @@ html, body, #root { width: 100%; max-width: none; }
   letter-spacing: -0.01em;
 }
 
-/* MAIN LAYOUT */
-.site-main {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  column-gap: 60px;
-}
 
 .detail-content {
   grid-column: 2 / 5;
@@ -144,7 +140,6 @@ html, body, #root { width: 100%; max-width: none; }
 /* TABLET RESPONSIVE */
 @media (max-width: 1020px) {
   .detail-nav { padding: 24px 24px; }
-  .site-main { grid-template-columns: 1fr; padding: 0 24px; }
   .detail-content { grid-column: 1 / -1; padding-bottom: 80px; }
   .project-title { font-size: 32px; line-height: 40px; margin-top: 36px; }
   .overview-section { margin-top: 60px; }
@@ -154,7 +149,6 @@ html, body, #root { width: 100%; max-width: none; }
 /* MOBILE RESPONSIVE */
 @media (max-width: 640px) {
   .detail-nav { padding: 20px 20px; }
-  .site-main { padding: 0 20px; }
   .project-title { font-size: 28px; line-height: 36px; margin-top: 28px; }
   .project-meta-grid {
     grid-template-columns: 1fr;
@@ -167,18 +161,11 @@ html, body, #root { width: 100%; max-width: none; }
 
 export default function Elonky() {
   return (
-    <div className="page">
+    <div className="elonky-page">
       <style>{CSS}</style>
 
-      {/* HEADER / NAVIGATION */}
-      <header className="detail-nav">
-        <a className="back-link" href="/" data-cursor="link">
-          ← Return back home
-        </a>
-      </header>
-
       {/* MAIN CONTENT */}
-      <main className="site-main">
+      <main>
         <article className="detail-content">
           {/* MEDIA PLACEHOLDER TILE */}
           <div className="project-cover-tile" />

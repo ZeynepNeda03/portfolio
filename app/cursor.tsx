@@ -7,7 +7,7 @@ type Mode = "default" | "project" | "button" | "text";
 type CursorState = { mode: Mode; height?: number; centerY?: number };
 
 // Text bar width, relative to the hovered font size
-const BAR_WIDTH = 0.08;
+const BAR_WIDTH = 0.1;
 
 const CSS = `
 html.has-custom-cursor,
@@ -16,12 +16,12 @@ html.has-custom-cursor * {
 }
 
 ::selection {
-  background: #353839;
+  background: #252525;
   color: #F2F0EF !important;
 }
 
 ::-moz-selection {
-  background: #353839;
+  background: #252525;
   color: #F2F0EF !important;
 }
 
@@ -56,11 +56,11 @@ html.has-custom-cursor * {
   top: -200px;
   width: 400px;
   height: 400px;
-  background: #353839;
+  background: #252525;
   transform-origin: 200px 200px;
 
   /* DEFAULT: right-pointing equilateral triangle, centroid on the pointer */
-  clip-path: polygon(196.4px 193.7px, 207.3px 200px, 207.3px 200px, 196.4px 206.3px);
+  clip-path: polygon(196px 196px, 208px 196px, 196px 208px, 196px 208px);
 
   transition:
     transform .4s cubic-bezier(.16, 1, .3, 1),
@@ -70,7 +70,7 @@ html.has-custom-cursor * {
 
 /* PROJECT: rotate 60deg, so the triangle points left */
 .cur[data-mode="project"] .cur__shape {
-  transform: rotate(-60deg);
+  transform: rotate(-45deg);
 }
 
 /* BUTTON / LINK: slightly smaller */
@@ -95,7 +95,7 @@ html.has-custom-cursor * {
   left: 12px;
   top: 0;
   white-space: nowrap;
-  color: #353839;
+  color: #252525;
 
   opacity: 0;
   transform: translate(-10px, -50%);
@@ -333,10 +333,7 @@ export default function Cursor({
       if (height && height !== currentHeight) {
         currentHeight = height;
         root.style.setProperty("--text-h", `${Math.min(height, 400)}px`);
-        root.style.setProperty(
-          "--text-w",
-          `${Math.max(2, height * BAR_WIDTH)}px`
-        );
+        root.style.setProperty("--text-w", `${height * BAR_WIDTH}px`);
       }
 
       if (mode !== currentMode) {

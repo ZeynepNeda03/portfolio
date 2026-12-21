@@ -38,7 +38,8 @@ const pct = (v: number) => `${(v / GRID) * 100}%`;
 const cqw = (v: number) => `${(v / GRID) * 100}cqw`;
 
 type ImageImport = string | { src: string };
-const toSrc = (img: ImageImport): string => (typeof img === 'string' ? img : img.src);
+const toSrc = (img: ImageImport): string =>
+  typeof img === 'string' ? img : img.src;
 
 const FACES: Record<string, string> = {
   '#8B5CF6': toSrc(purpleFace),
@@ -46,7 +47,7 @@ const FACES: Record<string, string> = {
   '#FFD900': toSrc(yellowFace),
   '#06B6D4': toSrc(cyanFace),
   '#FF6800': toSrc(orangeFace),
-  '#03B000': toSrc(greenFace)
+  '#03B000': toSrc(greenFace),
 };
 
 const MOOD_OPTIONS = [
@@ -89,7 +90,7 @@ const dayData: DayData[] = [
   { day: 28, color: '#06B6D4', status: 'completed' },
   { day: 29, color: '#FF333A', status: 'current' },
   { day: 30, color: '#06B6D4', status: 'completed' },
-  { day: 31, color: null, status: 'skipped' }
+  { day: 31, color: null, status: 'skipped' },
 ];
 
 const basePositions: BasePosition[] = [
@@ -123,7 +124,7 @@ const basePositions: BasePosition[] = [
   { day: 28, x: 111.2, y: 93.8 },
   { day: 29, x: 97.9, y: 59.7 },
   { day: 30, x: 65.3, y: 76.4 },
-  { day: 31, x: 83.7, y: 93.4 }
+  { day: 31, x: 83.7, y: 93.4 },
 ];
 
 const CENTER = GRID / 2;
@@ -141,7 +142,10 @@ const relax = (
   settlePasses = 60
 ): Pt[] => {
   const n = targets.length;
-  const radii = targets.map((_, i) => (i === activeIdx ? CURRENT_SIZE : NODE_SIZE) / 2);
+  const radii = targets.map(
+    (_, i) => (i === activeIdx ? CURRENT_SIZE : NODE_SIZE) / 2
+  );
+
   const pos = init.map((p) => ({ x: p.x, y: p.y }));
 
   const clampCircle = (i: number) => {
@@ -149,6 +153,7 @@ const relax = (
     const dx = pos[i].x - CENTER;
     const dy = pos[i].y - CENTER;
     const d = Math.sqrt(dx * dx + dy * dy);
+
     if (d > maxR) {
       pos[i].x = CENTER + (dx / d) * maxR;
       pos[i].y = CENTER + (dy / d) * maxR;
@@ -161,16 +166,21 @@ const relax = (
         let dx = pos[j].x - pos[i].x;
         let dy = pos[j].y - pos[i].y;
         let dist = Math.sqrt(dx * dx + dy * dy);
+
         const minDist = radii[i] + radii[j] + GAP;
+
         if (dist >= minDist) continue;
+
         if (dist < 0.0001) {
           dx = 1;
           dy = 0;
           dist = 1;
         }
+
         const overlap = minDist - dist;
         const nx = dx / dist;
         const ny = dy / dist;
+
         if (i === activeIdx) {
           pos[j].x += nx * overlap;
           pos[j].y += ny * overlap;
@@ -186,6 +196,7 @@ const relax = (
       }
     }
   };
+
   const clampAll = () => {
     for (let i = 0; i < n; i++) clampCircle(i);
   };
@@ -193,9 +204,16 @@ const relax = (
   for (let it = 0; it < iterations; it++) {
     for (let i = 0; i < n; i++) {
       if (i === activeIdx) continue;
-      pos[i].x += (targets[i].x - pos[i].x) * spring + (CENTER - pos[i].x) * gravity;
-      pos[i].y += (targets[i].y - pos[i].y) * spring + (CENTER - pos[i].y) * gravity;
+
+      pos[i].x +=
+        (targets[i].x - pos[i].x) * spring +
+        (CENTER - pos[i].x) * gravity;
+
+      pos[i].y +=
+        (targets[i].y - pos[i].y) * spring +
+        (CENTER - pos[i].y) * gravity;
     }
+
     resolve();
     clampAll();
   }
@@ -204,29 +222,40 @@ const relax = (
     resolve();
     clampAll();
   }
+
   return pos;
 };
 
 const RINGS = [
   { first: 1, count: 15, radius: 68, startDeg: -32, dir: 1 },
   { first: 16, count: 10, radius: 45, startDeg: -54, dir: 1 },
-  { first: 26, count: 5, radius: 23.5, startDeg: 236, dir: -1 }
+  { first: 26, count: 5, radius: 23.5, startDeg: 236, dir: -1 },
 ];
 
 const seed: Pt[] = basePositions.map((p) => {
-  const ring = RINGS.find((r) => p.day >= r.first && p.day < r.first + r.count);
+  const ring = RINGS.find(
+    (r) => p.day >= r.first && p.day < r.first + r.count
+  );
+
   if (!ring) return { x: CENTER, y: CENTER };
-  const deg = ring.startDeg + (ring.dir * (p.day - ring.first) * 360) / ring.count;
+
+  const deg =
+    ring.startDeg +
+    (ring.dir * (p.day - ring.first) * 360) / ring.count;
+
   const rad = (deg * Math.PI) / 180;
+
   return {
     x: CENTER + ring.radius * Math.sin(rad),
-    y: CENTER - ring.radius * Math.cos(rad)
+    y: CENTER - ring.radius * Math.cos(rad),
   };
 });
+
 const REST: Pt[] = relax(-1, seed, seed, 0.05, 0, 60);
 
 const computeLayout = (activeDay: number): Pt[] => {
   const idx = basePositions.findIndex((p) => p.day === activeDay);
+
   return relax(idx !== -1 ? idx : 0, REST, REST, 0.08, 0, 150);
 };
 
@@ -234,39 +263,74 @@ const CalendarSpiralWidget: React.FC<CalendarSpiralWidgetProps> = ({
   size,
   maxSize = 320,
   currentDayNumber: currentDayProp,
-  onAddMood
+  onAddMood,
 }) => {
   const [isMounted, setIsMounted] = useState(false);
 
+  // FIX: Initialize the date only on the client.
+  const [now, setNow] = useState<Date | null>(null);
+
   useEffect(() => {
+    setNow(new Date());
     setIsMounted(true);
   }, []);
 
-  const [now] = useState(() => new Date());
-  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-  const rawCurrentDay = currentDayProp ?? now.getDate();
-  const currentDayNumber = Math.min(Math.max(1, rawCurrentDay), daysInMonth);
+  // Safe fallback values during server prerendering.
+  const daysInMonth = now
+    ? new Date(
+        now.getFullYear(),
+        now.getMonth() + 1,
+        0
+      ).getDate()
+    : 31;
 
-  const [days, setDays] = useState<DayData[]>(() =>
-    dayData.map((d) =>
-      d.day === currentDayNumber ? { ...d, color: null, status: 'current' } : d
-    )
+  const rawCurrentDay = currentDayProp ?? now?.getDate() ?? 1;
+
+  const currentDayNumber = Math.min(
+    Math.max(1, rawCurrentDay),
+    daysInMonth
   );
+
+  const [days, setDays] = useState<DayData[]>(dayData);
+
+  // Synchronize the calendar after the client date is available.
+  useEffect(() => {
+    if (!now) return;
+
+    setDays(
+      dayData.map((d) =>
+        d.day === currentDayNumber
+          ? { ...d, color: null, status: 'current' }
+          : d
+      )
+    );
+  }, [now, currentDayNumber]);
+
   const [hoveredDay, setHoveredDay] = useState<number | null>(null);
   const [isSelectingMood, setIsSelectingMood] = useState<boolean>(false);
   const [selectedMood, setSelectedMood] = useState(MOOD_OPTIONS[0]);
 
-  const activeDay = hoveredDay !== null ? hoveredDay : currentDayNumber;
-  const layout = useMemo(() => computeLayout(activeDay), [activeDay]);
+  const activeDay =
+    hoveredDay !== null ? hoveredDay : currentDayNumber;
+
+  const layout = useMemo(
+    () => computeLayout(activeDay),
+    [activeDay]
+  );
 
   const confirmMood = () => {
     setDays((prev) =>
       prev.map((d) =>
         d.day === currentDayNumber
-          ? { ...d, color: selectedMood.color, status: 'completed' }
+          ? {
+              ...d,
+              color: selectedMood.color,
+              status: 'completed',
+            }
           : d
       )
     );
+
     onAddMood?.(currentDayNumber, selectedMood.color);
     setIsSelectingMood(false);
   };
@@ -280,7 +344,7 @@ const CalendarSpiralWidget: React.FC<CalendarSpiralWidgetProps> = ({
           maxWidth: size ? undefined : `${maxSize}px`,
           aspectRatio: '1 / 1',
           backgroundColor: '#121212',
-          borderRadius: '28cqw'
+          borderRadius: '28cqw',
         }}
       />
     );
@@ -295,7 +359,7 @@ const CalendarSpiralWidget: React.FC<CalendarSpiralWidgetProps> = ({
         aspectRatio: '1 / 1',
         WebkitTapHighlightColor: 'transparent',
         WebkitTextSizeAdjust: '100%',
-        touchAction: 'manipulation'
+        touchAction: 'manipulation',
       }}
     >
       <div
@@ -315,16 +379,32 @@ const CalendarSpiralWidget: React.FC<CalendarSpiralWidgetProps> = ({
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+          fontFamily:
+            '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
         }}
       >
         {isSelectingMood ? (
-          <div style={{ width: '100%', height: '100%', position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+          <div
+            style={{
+              width: '100%',
+              height: '100%',
+              position: 'relative',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
             {MOOD_OPTIONS.map((mood, idx) => {
               const totalItems = MOOD_OPTIONS.length;
               const startAngle = -170;
               const endAngle = -10;
-              const angleDeg = startAngle + (idx / (totalItems - 1)) * (endAngle - startAngle);
+
+              const angleDeg =
+                startAngle +
+                (idx / (totalItems - 1)) *
+                  (endAngle - startAngle);
+
               const angleRad = angleDeg * (Math.PI / 180);
 
               const radius = 64;
@@ -350,13 +430,17 @@ const CalendarSpiralWidget: React.FC<CalendarSpiralWidgetProps> = ({
                     cursor: 'pointer',
                     transition: 'all 0.2s ease',
                     zIndex: 10,
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.3)'
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
                   }}
                 >
                   <img
                     src={toSrc(mood.face)}
                     alt={mood.label}
-                    style={{ width: '100%', height: '100%', pointerEvents: 'none' }}
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      pointerEvents: 'none',
+                    }}
                   />
                 </div>
               );
@@ -376,17 +460,32 @@ const CalendarSpiralWidget: React.FC<CalendarSpiralWidgetProps> = ({
                 alignItems: 'center',
                 justifyContent: 'center',
                 zIndex: 5,
-                boxShadow: '0 4px 16px rgba(0,0,0,0.4)'
+                boxShadow: '0 4px 16px rgba(0,0,0,0.4)',
               }}
             >
               <img
                 src={toSrc(selectedMood.face)}
                 alt={selectedMood.label}
-                style={{ width: '100%', height: '100%', pointerEvents: 'none' }}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  pointerEvents: 'none',
+                }}
               />
             </div>
 
-            <div style={{ position: 'absolute', bottom: '16px', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxSizing: 'border-box', padding: '0 12px' }}>
+            <div
+              style={{
+                position: 'absolute',
+                bottom: '16px',
+                width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                boxSizing: 'border-box',
+                padding: '0 12px',
+              }}
+            >
               <div
                 onClick={() => setIsSelectingMood(false)}
                 style={{
@@ -398,15 +497,29 @@ const CalendarSpiralWidget: React.FC<CalendarSpiralWidgetProps> = ({
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  cursor: 'pointer'
+                  cursor: 'pointer',
                 }}
               >
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="#FFFFFF">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="22"
+                  height="22"
+                  fill="#FFFFFF"
+                >
                   <path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zM9 12H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm-8 4H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2z" />
                 </svg>
               </div>
 
-              <div style={{ color: '#FFFFFF', fontSize: '16px', fontWeight: 400, letterSpacing: '-0.2px', textAlign: 'center', flexGrow: 1 }}>
+              <div
+                style={{
+                  color: '#FFFFFF',
+                  fontSize: '16px',
+                  fontWeight: 400,
+                  letterSpacing: '-0.2px',
+                  textAlign: 'center',
+                  flexGrow: 1,
+                }}
+              >
                 {selectedMood.label}
               </div>
 
@@ -421,10 +534,19 @@ const CalendarSpiralWidget: React.FC<CalendarSpiralWidgetProps> = ({
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  cursor: 'pointer'
+                  cursor: 'pointer',
                 }}
               >
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="22"
+                  height="22"
+                  fill="none"
+                  stroke="#FFFFFF"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
               </div>
@@ -440,12 +562,27 @@ const CalendarSpiralWidget: React.FC<CalendarSpiralWidgetProps> = ({
 
               const needsEntry = isCurrent && !d.color;
               const isEmpty = isPast && !d.color;
-              const face = d.color && !isUpcoming ? FACES[d.color] : undefined;
 
-              const nodeSize = isActive ? CURRENT_SIZE : NODE_SIZE;
-              const { x, y } = layout[index] || { x: CENTER, y: CENTER };
+              const face =
+                d.color && !isUpcoming
+                  ? FACES[d.color]
+                  : undefined;
 
-              const bgColor = face ? d.color! : isEmpty ? '#2A2A2A' : '#2E2E2E';
+              const nodeSize = isActive
+                ? CURRENT_SIZE
+                : NODE_SIZE;
+
+              const { x, y } = layout[index] || {
+                x: CENTER,
+                y: CENTER,
+              };
+
+              const bgColor = face
+                ? d.color!
+                : isEmpty
+                  ? '#2A2A2A'
+                  : '#2E2E2E';
+
               const textColor = '#FFFFFF';
               const opacity = isEmpty ? 0.6 : 1;
 
@@ -468,7 +605,7 @@ const CalendarSpiralWidget: React.FC<CalendarSpiralWidgetProps> = ({
                     zIndex: isActive ? 10 : 1,
                     pointerEvents: 'none',
                     transition:
-                      'left 0.25s cubic-bezier(0.2, 0, 0, 1), top 0.25s cubic-bezier(0.2, 0, 0, 1), width 0.25s cubic-bezier(0.2, 0, 0, 1), height 0.25s cubic-bezier(0.2, 0, 0, 1), background-color 0.25s ease'
+                      'left 0.25s cubic-bezier(0.2, 0, 0, 1), top 0.25s cubic-bezier(0.2, 0, 0, 1), width 0.25s cubic-bezier(0.2, 0, 0, 1), height 0.25s cubic-bezier(0.2, 0, 0, 1), background-color 0.25s ease',
                   }}
                 >
                   {needsEntry ? (
@@ -491,12 +628,17 @@ const CalendarSpiralWidget: React.FC<CalendarSpiralWidgetProps> = ({
                       alt=""
                       aria-hidden="true"
                       draggable={false}
-                      style={{ display: 'block', width: '100%', height: '100%' }}
+                      style={{
+                        display: 'block',
+                        width: '100%',
+                        height: '100%',
+                      }}
                     />
                   ) : (
                     <span
                       style={{
-                        fontFamily: 'monospace, "Courier New", sans-serif',
+                        fontFamily:
+                          'monospace, "Courier New", sans-serif',
                         fontWeight: 'bold',
                         fontSize: cqw(isActive ? 15 : 10.5),
                         color: textColor,
@@ -504,7 +646,7 @@ const CalendarSpiralWidget: React.FC<CalendarSpiralWidgetProps> = ({
                         lineHeight: 1,
                         userSelect: 'none',
                         WebkitUserSelect: 'none',
-                        transition: 'font-size 0.25s ease'
+                        transition: 'font-size 0.25s ease',
                       }}
                     >
                       {d.day}
@@ -515,8 +657,14 @@ const CalendarSpiralWidget: React.FC<CalendarSpiralWidgetProps> = ({
             })}
 
             {basePositions.map((p, i) => {
-              const matchingDayData = days.find((d) => d.day === p.day);
-              const isClickable = p.day === currentDayNumber && matchingDayData && !matchingDayData.color;
+              const matchingDayData = days.find(
+                (d) => d.day === p.day
+              );
+
+              const isClickable =
+                p.day === currentDayNumber &&
+                matchingDayData &&
+                !matchingDayData.color;
 
               return (
                 <div
@@ -538,7 +686,7 @@ const CalendarSpiralWidget: React.FC<CalendarSpiralWidgetProps> = ({
                     height: pct(NODE_SIZE),
                     borderRadius: '50%',
                     zIndex: 20,
-                    pointerEvents: 'auto'
+                    pointerEvents: 'auto',
                   }}
                 />
               );
