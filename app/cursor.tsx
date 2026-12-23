@@ -28,6 +28,9 @@ html.has-custom-cursor * {
 .cur {
   --text-h: 20px;
   --text-w: 2px;
+  --d: 1.5px; /* color fringe width */
+  --a: 4px;   /* triangle: top/left reach */
+  --b: 8px;   /* triangle: point reach */
   position: fixed;
   top: 0;
   left: 0;
@@ -36,6 +39,7 @@ html.has-custom-cursor * {
   pointer-events: none;
   z-index: 9999;
   opacity: 0;
+  isolation: isolate; /* layers multiply with each other, not the page */
   will-change: transform;
   transition: opacity .1s linear;
 }
@@ -56,29 +60,52 @@ html.has-custom-cursor * {
   top: -200px;
   width: 400px;
   height: 400px;
-  background: #252525;
+  mix-blend-mode: multiply;
   transform-origin: 200px 200px;
+  --r: 0deg;
+  --x: 0px;
+  --y: 0px;
+  transform: rotate(var(--r)) translate(var(--x), var(--y));
 
-  /* DEFAULT: right-pointing equilateral triangle, centroid on the pointer */
-  clip-path: polygon(196px 196px, 208px 196px, 196px 208px, 196px 208px);
+  /* DEFAULT: right triangle. Resized with --a / --b, never with scale */
+  clip-path: polygon(
+    calc(200px - var(--a)) calc(200px - var(--a)),
+    calc(200px + var(--b)) calc(200px - var(--a)),
+    calc(200px - var(--a)) calc(200px + var(--b)),
+    calc(200px - var(--a)) calc(200px + var(--b))
+  );
 
   transition:
     transform .4s cubic-bezier(.16, 1, .3, 1),
-    clip-path .35s cubic-bezier(.16, 1, .3, 1),
-    scale .12s cubic-bezier(.2, 0, 0, 1);
+    clip-path .2s cubic-bezier(.16, 1, .3, 1);
 }
 
-/* PROJECT: rotate 60deg, so the triangle points left */
+/* CMY LAYERS: offsets sit inside the rotate, so fringes turn with the triangle */
+
+.cur__shape--c {
+  background: #00AEEF;
+  --x: calc(var(--d) * -1);
+}
+
+.cur__shape--m {
+  background: #EC008C;
+  --y: calc(var(--d) * -1);
+}
+
+.cur__shape--y {
+  background: #FFF200;
+}
+
+/* PROJECT: left-pointing triangle */
 .cur[data-mode="project"] .cur__shape {
-  transform: rotate(-45deg);
-}
-
-/* BUTTON / LINK: slightly smaller */
-.cur[data-mode="button"] .cur__shape {
-  scale: .75;
+  --r: -45deg;
 }
 
 /* TEXT: bar matching the hovered text size */
+.cur[data-mode="text"] {
+  --d: .75px; /* thinner, so the bar stays readable */
+}
+
 .cur[data-mode="text"] .cur__shape {
   clip-path: polygon(
     calc(200px - var(--text-w) / 2) calc(200px - var(--text-h) / 2),
@@ -92,14 +119,14 @@ html.has-custom-cursor * {
 
 .cur__label {
   position: absolute;
-  left: 12px;
+  left: 7px;
   top: 0;
   white-space: nowrap;
-  color: #252525;
+  display: grid; /* stacks the three text layers */
 
   opacity: 0;
   transform: translate(-10px, -50%);
-  clip-path: inset(0 100% 0 0);
+  clip-path: inset(-2px 100% -2px -2px);
 
   transition:
     opacity .15s ease,
@@ -110,7 +137,7 @@ html.has-custom-cursor * {
 .cur[data-mode="project"] .cur__label {
   opacity: 1;
   transform: translate(0, -50%);
-  clip-path: inset(0 0 0 0);
+  clip-path: inset(-2px -2px -2px -2px);
 
   transition:
     opacity .3s ease .1s,
@@ -118,15 +145,42 @@ html.has-custom-cursor * {
     clip-path .45s cubic-bezier(.16, 1, .3, 1) .1s;
 }
 
-/* CLICK */
-
-.cur[data-clicking="true"]:not([data-mode="text"]) .cur__shape {
-  scale: .85;
+.cur__ink {
+  grid-area: 1 / 1;
+  mix-blend-mode: multiply;
 }
 
-/* Must come after the generic click rule: links shrink a bit further on click */
-.cur[data-clicking="true"][data-mode="button"] .cur__shape {
-  scale: .65;
+/* Same directions as the left-pointing triangle */
+.cur__ink--c {
+  color: #00AEEF;
+  translate: -1px 1px; /* down-left */
+}
+
+.cur__ink--m {
+  color: #EC008C;
+  translate: -1px -1px; /* up-left */
+}
+
+.cur__ink--y {
+  color: #FFF200;
+}
+
+/* CLICK AND LINK SIZES (order matters) */
+
+.cur[data-clicking="true"] {
+  --a: 3.4px;
+  --b: 6.8px;
+}
+
+.cur[data-mode="button"] {
+  --a: 3px;
+  --b: 6px;
+  --d: 1px;
+}
+
+.cur[data-clicking="true"][data-mode="button"] {
+  --a: 2.6px;
+  --b: 5.2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -146,7 +200,6 @@ let sharedCtx: CanvasRenderingContext2D | null = null;
 
 // Line box under the pointer, only when it is actually over rendered text
 function textRectAt(x: number, y: number, el: Element): DOMRect | null {
-
   if (!sharedRange) sharedRange = document.createRange();
   const range = sharedRange;
   const pad = 2;
@@ -287,8 +340,7 @@ export default function Cursor({
       x += (tx - x) * k;
       y += (ty - y) * k;
 
-      const done =
-        Math.abs(tx - x) < 0.1 && Math.abs(ty - y) < 0.1;
+      const done = Math.abs(tx - x) < 0.1 && Math.abs(ty - y) < 0.1;
 
       if (done) {
         x = tx;
@@ -393,9 +445,15 @@ export default function Cursor({
         data-clicking="false"
         aria-hidden="true"
       >
-        <div className="cur__shape" />
+        <div className="cur__shape cur__shape--c" />
+        <div className="cur__shape cur__shape--m" />
+        <div className="cur__shape cur__shape--y" />
 
-        <Typography variant="text" className="cur__label">{label}</Typography>
+        <Typography variant="text" className="cur__label">
+          <span className="cur__ink cur__ink--c">{label}</span>
+          <span className="cur__ink cur__ink--m">{label}</span>
+          <span className="cur__ink cur__ink--y">{label}</span>
+        </Typography>
       </div>
     </>
   );

@@ -28,8 +28,8 @@ const styles = {
     "font-headline text-[clamp(0.9375rem,1.4vw,1rem)] font-medium leading-[1.4] tracking-[-1%] text-black-60",
 
   text:
-    "font-satoshi text-[clamp(0.8125rem,1.2vw,0.875rem)] font-medium leading-[1.2] tracking-[-1%] text-black-60",
-
+    "font-satoshi text-[15px] font-medium leading-[1.2] tracking-[-1%] text-black-60",
+    
   caption:
     "font-headline text-[clamp(0.8125rem,1.1vw,0.875rem)] font-normal leading-[1.43] tracking-[-1%] text-black-60",
 

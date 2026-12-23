@@ -1,29 +1,14 @@
-import React from "react";
 
-const FONT_IMPORT = `
-@import url('https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@500&display=swap');
-@import url('https://api.fontshare.com/v2/css?f[]=satoshi@500&display=swap');
-`;
+import Typography from "@/app/components/styles/Typography";
 
 const CSS = `
-${FONT_IMPORT}
-
 :root {
   --black: #161616;
-  --blue: #1A1AFF;
   --gray: #F5F5F5;
   --tile: #d9d9d9;
   --muted: #6C6C6C;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html, body, #root { width: 100%; max-width: none; }
-
-/* Replace this in Elonky.jsx: */
-/* - { box-sizing: border-box; margin: 0; padding: 0; } */
-/* html, body, #root { width: 100%; max-width: none; } */
-
-/* With scoped styles inside .page: */
 .elonky-page,
 .elonky-page * {
   box-sizing: border-box;
@@ -34,21 +19,7 @@ html, body, #root { width: 100%; max-width: none; }
   min-height: 100vh;
   background: var(--bg);
   color: var(--black);
-  font-family: 'Satoshi', sans-serif;
-  font-weight: 500;
 }
-
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--black);
-  text-decoration: none;
-  letter-spacing: -0.01em;
-}
-
 
 .detail-content {
   grid-column: 2 / 5;
@@ -60,19 +31,15 @@ html, body, #root { width: 100%; max-width: none; }
   width: 100%;
   aspect-ratio: 16 / 10;
   background-color: var(--tile);
-  border-radius: 0px;
 }
 
-/* PROJECT HEADER & METADATA */
+/* PROJECT HEADER */
 .project-title {
+  display: block;
   margin-top: 20px;
-  font-family: 'Host Grotesk', sans-serif;
-  font-size: 36px;
-  line-height: 44px;
-  letter-spacing: -0.03em;
-  color: var(--black);
 }
 
+/* PROJECT METADATA */
 .project-meta-grid {
   margin-top: 32px;
   display: grid;
@@ -80,82 +47,74 @@ html, body, #root { width: 100%; max-width: none; }
   gap: 24px;
 }
 
+.meta-column {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .meta-column__label {
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--black);
-  margin-bottom: 8px;
-  opacity: 0.4;
+  margin-bottom: 4px;
 }
 
-.meta-column__value {
-  font-size: 14px;
-  line-height: 24px;
-  color: var(--black);
-  opacity: 0.6;
-}
-
-/* OVERVIEW SECTION */
+/* OVERVIEW */
 .overview-section {
   margin-top: 80px;
 }
 
 .overview-label {
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--muted);
+  display: block;
   margin-bottom: 12px;
 }
 
 .overview-title {
-  font-family: 'Host Grotesk', sans-serif;
-  font-size: 28px;
-  line-height: 36px;
-  letter-spacing: -0.02em;
-  color: var(--black);
+  display: block;
   margin-bottom: 20px;
 }
 
 .overview-description {
-  font-size: 15px;
   width: 100%;
-  line-height: 22px;
-  color: var(--black);
-  letter-spacing: -1%;
-  opacity: 0.6;
 }
 
-/* NDA NOTICE BANNER */
+/* NDA NOTICE */
 .nda-banner {
   margin-top: 10px;
   width: 100%;
   padding: 20px 24px;
   background-color: rgba(0, 0, 0, 0.04);
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--black);
-  letter-spacing: -0.01em;
 }
 
-/* TABLET RESPONSIVE */
+/* TABLET */
 @media (max-width: 1020px) {
-  .detail-nav { padding: 24px 24px; }
-  .detail-content { grid-column: 1 / -1; padding-bottom: 80px; }
-  .project-title { font-size: 32px; line-height: 40px; margin-top: 36px; }
-  .overview-section { margin-top: 60px; }
-  .overview-title { font-size: 24px; line-height: 32px; }
+  .detail-content {
+    grid-column: 1 / -1;
+    padding-bottom: 80px;
+  }
+
+  .project-title {
+    margin-top: 36px;
+  }
+
+  .overview-section {
+    margin-top: 60px;
+  }
 }
 
-/* MOBILE RESPONSIVE */
+/* MOBILE */
 @media (max-width: 640px) {
-  .detail-nav { padding: 20px 20px; }
-  .project-title { font-size: 28px; line-height: 36px; margin-top: 28px; }
+  .project-title {
+    margin-top: 28px;
+  }
+
   .project-meta-grid {
     grid-template-columns: 1fr;
     gap: 20px;
     margin-top: 24px;
   }
-  .overview-description { max-width: 100%; }
+
+  .overview-description {
+    width: 100%;
+  }
 }
 `;
 
@@ -164,52 +123,101 @@ export default function Elonky() {
     <div className="elonky-page">
       <style>{CSS}</style>
 
-      {/* MAIN CONTENT */}
       <main>
         <article className="detail-content">
-          {/* MEDIA PLACEHOLDER TILE */}
+
+          {/* HERO MEDIA */}
           <div className="project-cover-tile" />
 
-          {/* PAGE TITLE */}
-          <h1 className="project-title" data-cursor="text">
-            Simplified homepage management
-          </h1>
-
-          {/* METADATA GRID */}
-          <div className="project-meta-grid">
-            <div className="meta-column">
-              <p className="meta-column__label">Role</p>
-              <p className="meta-column__value">UI/UX designer</p>
-              <p className="meta-column__value">Full-Stack Developer</p>
-            </div>
-
-            <div className="meta-column">
-              <p className="meta-column__label">Timeline</p>
-              <p className="meta-column__value">Spring 2026</p>
-            </div>
-
-            <div className="meta-column">
-              <p className="meta-column__label">Focus</p>
-              <p className="meta-column__value">Admin Tools</p>
-              <p className="meta-column__value">Workflow Optimization</p>
-            </div>
+          {/* PROJECT TITLE */}
+          <div className="project-title" data-cursor="text">
+            <Typography variant="h1">
+              Simplified homepage management
+            </Typography>
           </div>
 
-          {/* OVERVIEW SECTION */}
-          <section className="overview-section">
-            <p className="overview-label">Overview</p>
-            <h2 className="overview-title" data-cursor="text">
-              Homepage Management System
-            </h2>
-            <p className="overview-description">
-              Designed and developed an internal tool that enables administrators to manage and arrange homepage content efficiently, without requiring direct code changes.
-            </p>
+          {/* METADATA */}
+          <div className="project-meta-grid">
 
-            {/* NDA NOTICE BANNER */}
-            <div className="nda-banner">
-              Due to an NDA, the interface remains private, but I’d be happy to share more details upon request.
+            <div className="meta-column">
+              <div className="meta-column__label">
+                <Typography variant="small">
+                  Role
+                </Typography>
+              </div>
+
+              <Typography variant="text">
+                UI/UX designer
+              </Typography>
+
+              <Typography variant="text">
+                Full-Stack Developer
+              </Typography>
             </div>
+
+            <div className="meta-column">
+              <div className="meta-column__label">
+                <Typography variant="small">
+                  Timeline
+                </Typography>
+              </div>
+
+              <Typography variant="text">
+                Spring 2026
+              </Typography>
+            </div>
+
+            <div className="meta-column">
+              <div className="meta-column__label">
+                <Typography variant="small">
+                  Focus
+                </Typography>
+              </div>
+
+              <Typography variant="text">
+                Admin Tools
+              </Typography>
+
+              <Typography variant="text">
+                Workflow Optimization
+              </Typography>
+            </div>
+
+          </div>
+
+          {/* OVERVIEW */}
+          <section className="overview-section">
+
+            <div className="overview-label">
+              <Typography variant="caption">
+                Overview
+              </Typography>
+            </div>
+
+            <div className="overview-title" data-cursor="text">
+              <Typography variant="h2">
+                Homepage Management System
+              </Typography>
+            </div>
+
+            <div className="overview-description">
+              <Typography variant="text">
+                Designed and developed an internal tool that enables
+                administrators to manage and arrange homepage content
+                efficiently, without requiring direct code changes.
+              </Typography>
+            </div>
+
+            {/* NDA NOTICE */}
+            <div className="nda-banner">
+              <Typography variant="caption">
+                Due to an NDA, the interface remains private, but I’d be
+                happy to share more details upon request.
+              </Typography>
+            </div>
+
           </section>
+
         </article>
       </main>
     </div>
