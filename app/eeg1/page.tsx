@@ -4,7 +4,7 @@ import {
   PageTitle,
   SectionTitle,
   SubTitle,
-} from "@/app/components/ui/Titles";
+} from "@/app/ui/components/Titles";
 
 export default function CaseStudy() {
 

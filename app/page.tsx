@@ -10,26 +10,25 @@ import React, {
 } from "react";
 import Link from "next/link";
 
-import elonkyImg from "@/app/images/elonky.png";
+import elonkyImg from "@/app/images/elonky/elonky.svg";
 import planning from "@/app/images/planning.svg";
 import designing from "@/app/images/designing.svg";
 import building from "@/app/images/building.svg";
 
-import Typography from "@/app/components/styles/Typography";
+import Typography from "@/app/ui/styles/Typography";
 import EegPage from "@/app/eeg/page";
 import ElonkyPage from "@/app/elonky/page";
 import WidgetsPage from "@/app/widgets/page";
+import CaseStudyCard from "@/app/ui/components/CaseStudy";
 
 const CSS = `
 :root {
   --pad: 24px;
-  --content: 960px;
+  --content: 720px;
 }
 
 *, *::before, *::after {
   box-sizing: border-box;
-  margin: 0;
-  padding: 0;
 }
 
 html, body, #root {
@@ -72,7 +71,7 @@ body {
 
 .topnav {
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 24px;
 }
@@ -96,6 +95,22 @@ body {
   text-decoration-style: solid;
 }
 
+/* no underline on Widgets, Play, Resume */
+.topnav a,
+.topnav a * {
+  text-decoration: none;
+}
+
+/* inactive: black-40, active and hover: black-100 */
+.topnav a {
+  color: var(--color-black-40);
+}
+
+.topnav a:hover,
+.topnav a[aria-current="page"] {
+  color: var(--color-black-100);
+}
+
 /* MAIN COLUMN */
 
 .site-main {
@@ -103,7 +118,7 @@ body {
   max-width: var(--content);
   margin: 0 auto;
   flex: 1;
-  padding-top: 56px;
+  padding-top: 72px;
 }
 
 /* INTRO */
@@ -113,7 +128,7 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  margin: 0 auto 56px;
+  margin: 0 auto 120px;
   text-align: center;
   color: var(--color-black-40);
 }
@@ -136,11 +151,13 @@ body {
 .process-rail {
   display: flex;
   justify-content: center;
+  width: 100%;
 }
 
 .process-rail__item {
-  width: 160px;
-  height: 160px;
+  flex: 0 1 160px;
+  min-width: 0;
+  aspect-ratio: 1;
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
@@ -156,43 +173,74 @@ body {
   opacity: 0.65;
 }
 
-/* SECTION NAV (case studies + widgets) */
+/* LEFT NAV: works + case study subsections */
 
-.section-nav {
+.side-nav {
   position: fixed;
-  left: var(--pad);
+  left: calc(var(--pad) + 16px);
   top: 50%;
   translate: 0 -50%;
-  width: 130px;
-  list-style: none;
-  padding-left: 13px;
+  width: 170px;
+  max-height: 80vh;
+  overflow-y: auto;
   display: none;
 }
 
-.section-nav button {
+.side-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 13px;
+}
+
+.side-nav ul ul {
+  padding-left: 39px;
+}
+
+.side-nav button {
   position: relative;
   background: none;
   border: 0;
+  padding: 2px 0;
   font: inherit;
   text-align: left;
   cursor: pointer;
-  color: var(--color-black-60);
+  color: var(--color-black-40);
 }
 
-.section-nav button * {
+.side-nav button * {
   color: inherit;
 }
 
-.section-nav button:hover,
-.section-nav button[aria-current="true"] {
+.side-nav button:hover,
+.side-nav button[aria-current="true"] {
   color: var(--color-black-100);
 }
 
-.section-nav button[aria-current="true"]::before {
+.side-nav button .side-nav__tags {
+  display: inline;
+  margin-left: 12px;
+  color: var(--color-black-40);
+  transition: color 0.2s ease;
+}
+
+.side-nav button:hover .side-nav__tags,
+.side-nav button[aria-current="true"] .side-nav__tags {
+  color: var(--color-black-60);
+}
+
+.side-nav .side-nav__intro {
+  margin-left: 13px;
+}
+
+.side-nav ul ul button[aria-current="true"] {
+  color: var(--color-black-60);
+}
+
+.side-nav ul ul button[aria-current="true"]::before {
   content: "";
   position: absolute;
-  left: -13px;
-  top: 50%;
+  left: -12px;
+  top: calc(50% + 1px);
   width: 5px;
   height: 10px;
   translate: 0 -50%;
@@ -245,8 +293,8 @@ body {
 
 .work {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 32px 8px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 48px;
   align-items: start;
 }
 
@@ -254,34 +302,11 @@ body {
   display: none;
 }
 
-.work-card {
-  display: block;
-  min-width: 0;
-  color: inherit;
-  text-decoration: none;
-}
-
 .work-card__img {
   display: block;
   width: 100%;
   height: auto;
   object-fit: contain;
-}
-
-.work-card__title {
-  margin-top: 16px;
-}
-
-.work-card__labels {
-  margin-top: 8px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.work-tag {
-  background: var(--color-black-20);
-  padding: 6px 11px;
 }
 
 /* CASE / WIDGET CONTENT */
@@ -302,14 +327,20 @@ body {
 /* WIDE SCREENS: room in the side margins */
 
 @media (min-width: 1280px) {
-  .section-nav {
+  .side-nav {
     display: block;
+  }
+
+  .topnav__works {
+    display: none;
   }
 
   .socials {
     position: fixed;
-    left: var(--pad);
-    bottom: var(--pad);
+    right: calc(var(--pad) + 16px);
+    top: 50%;
+    translate: 0 -50%;
+    flex-direction: column;
     margin: 0;
   }
 }
@@ -318,7 +349,6 @@ body {
 
 @media (max-width: 600px) {
   .topnav {
-    justify-content: space-between;
     gap: 16px;
   }
 
@@ -327,7 +357,6 @@ body {
   }
 
   .work {
-    grid-template-columns: minmax(0, 1fr);
     gap: 40px;
   }
 }
@@ -336,28 +365,39 @@ body {
 const PROJECTS = [
   {
     id: "brain-activity",
-    title: "EEG",
-    labels: ["Label", "Label", "Label"],
+    company: "EEG",
+    tags: ["EEG", "Health"],
+    title: "| Making brain activity easier to understand",
+    status: "Handed off",
     href: "/eeg",
+    image: undefined,
   },
   {
     id: "food-travel",
-    title: "adhd",
-    labels: ["Label", "Label", "Label"],
+    company: "adhd",
+    tags: ["ADHD", "Health"],
+    title: "| Project title",
+    status: "In progress",
     href: "/eeg1",
+    image: undefined,
   },
   {
     id: "elonky",
-    title: "Elonky",
-    labels: ["UI/UX Designer", "Full-Stack", "Admin Tools"],
+    company: "Elonky",
+    tags: ["AdminTools", "UX"],
+    title: "| Editing the homepage without code",
+    status: "Shipped",
     href: "/elonky",
-    image: elonkyImg?.src,
+    image: elonkyImg,
   },
   {
     id: "discovery",
-    title: "Discovery",
-    labels: ["Label", "Label", "Label"],
+    company: "Discovery",
+    tags: ["Tag", "Tag"],
+    title: "| Project title",
+    status: "Coming soon",
     href: "/discovery",
+    image: undefined,
   },
 ];
 
@@ -400,6 +440,9 @@ export default function Page() {
   const [widgetsOpen, setWidgetsOpen] = useState(false);
   const [sections, setSections] = useState<string[]>([]);
   const [activeSection, setActiveSection] = useState(0);
+
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [activeWork, setActiveWork] = useState("intro");
 
   const caseRef = useRef<HTMLElement>(null);
   const listScroll = useRef(0);
@@ -455,7 +498,7 @@ export default function Page() {
     });
 
     return () => cancelAnimationFrame(raf);
-  }, [detailOpen]);
+  }, [detailOpen, openId, widgetsOpen]);
 
   /* GET SECTIONS */
 
@@ -536,6 +579,55 @@ export default function Page() {
     target.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  /* HOME PAGE: which part is on screen */
+
+  useEffect(() => {
+    if (detailOpen) return;
+
+    const onScroll = () => {
+      let current = "intro";
+
+      if (window.scrollY > 50) {
+        const middle = window.innerHeight / 2;
+
+        PROJECTS.forEach((p) => {
+          const el = document.getElementById(p.id);
+          if (el && el.getBoundingClientRect().top <= middle) current = p.id;
+        });
+
+        const atPageBottom =
+          window.innerHeight + window.scrollY >=
+          document.documentElement.scrollHeight - 5;
+
+        if (atPageBottom) current = PROJECTS[PROJECTS.length - 1].id;
+      }
+
+      setActiveWork(current);
+    };
+
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [detailOpen]);
+
+  const isCurrent = (id: string) =>
+    detailOpen ? openId === id : activeWork === id;
+
+  // h3 when hovered or on screen
+  const navVariant = (id: string, current: boolean) =>
+    current || hovered === id ? "h3" : "caption";
+
+  /* HOVER: SCROLL TO A WORK ON THE HOME PAGE */
+
+  const scrollToWork = (id: string) => {
+    if (detailOpen) return;
+
+    document
+      .getElementById(id)
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
   /* OPEN CASE STUDY / WIDGETS */
 
   const openDetail = (e: MouseEvent, url: string, id: string | null) => {
@@ -575,44 +667,79 @@ export default function Page() {
 
       <nav className="topnav" aria-label="Main">
         <Link
+          className="topnav__works"
           href="/"
           onClick={goToWorks}
           aria-current={!widgetsOpen ? "page" : undefined}
         >
-          <Typography variant="text">Works</Typography>
+          <Typography variant="caption">Works</Typography>
         </Link>
         <Link
           href="/widgets"
           onClick={(e) => openDetail(e, "?view=widgets", null)}
           aria-current={widgetsOpen ? "page" : undefined}
         >
-          <Typography variant="text">Widgets</Typography>
+          <Typography variant="caption">Widgets</Typography>
         </Link>
         <Link href="/playground">
-          <Typography variant="text">Play</Typography>
+          <Typography variant="caption">Play</Typography>
         </Link>
         <a href="/resume.pdf" target="_blank" rel="noopener noreferrer">
-          <Typography variant="text">Resume</Typography>
+          <Typography variant="caption">Resume</Typography>
         </a>
       </nav>
 
-      {/* SECTION NAV */}
+      {/* LEFT NAV */}
 
-      {detailOpen && sections.length > 0 && (
-        <ul className="section-nav">
-          {sections.map((label, i) => (
-            <li key={label + i}>
+      <nav className="side-nav" aria-label="Works">
+        <ul>
+          {PROJECTS.map((p, index) => (
+            <li key={p.id}>
               <button
                 type="button"
-                aria-current={activeSection === i ? "true" : undefined}
-                onClick={() => goToSection(i)}
+                aria-current={isCurrent(p.id) ? "true" : undefined}
+                onMouseEnter={() => {
+                  setHovered(p.id);
+                  scrollToWork(p.id);
+                }}
+                onMouseLeave={() => setHovered(null)}
+                onClick={(e) => openDetail(e, `?case=${p.id}`, p.id)}
               >
-                <Typography>{label}</Typography>
+                <Typography variant={navVariant(p.id, isCurrent(p.id))}>
+                  <span>{String(index + 1).padStart(3, "0")}</span>
+                  <span className="side-nav__tags">
+                    {p.tags.map((tag) => `#${tag}`).join(" ")}
+                  </span>
+                </Typography>
               </button>
+
+              {openId === p.id && sections.length > 0 && (
+                <ul>
+                  {sections.map((label, i) => (
+                    <li key={label + i}>
+                      <button
+                        type="button"
+                        aria-current={
+                          activeSection === i ? "true" : undefined
+                        }
+                        onMouseEnter={() => setHovered(label)}
+                        onMouseLeave={() => setHovered(null)}
+                        onClick={() => goToSection(i)}
+                      >
+                        <Typography
+                          variant={navVariant(label, activeSection === i)}
+                        >
+                          {label}
+                        </Typography>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </li>
           ))}
         </ul>
-      )}
+      </nav>
 
       <main className="site-main">
         {/* INTRO */}
@@ -636,12 +763,8 @@ export default function Page() {
             </div>
 
             <p data-cursor="text">
-              <Typography variant="h1">
-                I am{" "}
-                <Link href="/about" className="intro__name">
-                  Zeynep Neda
-                </Link>
-                , a designer with an engineer’s mindset, focused on health and
+              <Typography variant="display">
+                I am Zeynep Neda, a designer with an engineer’s mindset, focused on health and
                 wellness products.
               </Typography>
             </p>
@@ -652,32 +775,20 @@ export default function Page() {
 
         <section className="work" id="work" hidden={detailOpen}>
           {PROJECTS.map((p) => (
-            <a
+            <div
               key={p.id}
               id={p.id}
-              className="work-card"
-              href={p.href}
-              onClick={(e) => openDetail(e, `?case=${p.id}`, p.id)}
               data-cursor="project"
+              onClickCapture={(e) => openDetail(e, `?case=${p.id}`, p.id)}
             >
-              <div className="work-card__image">
-                {p.image && (
-                  <img src={p.image} alt="" className="work-card__img" />
-                )}
-              </div>
-
-              <h3 className="work-card__title">
-                <Typography>{p.title}</Typography>
-              </h3>
-
-              <div className="work-card__labels">
-                {p.labels.map((t, j) => (
-                  <Typography key={j} className="work-tag">
-                    {t}
-                  </Typography>
-                ))}
-              </div>
-            </a>
+              <CaseStudyCard
+                title={p.company}
+                caption={p.title}
+                status={p.status}
+                href={p.href}
+                image={p.image}
+              />
+            </div>
           ))}
         </section>
 
@@ -689,12 +800,12 @@ export default function Page() {
               <>
                 <div className="work-card__image">
                   {open.image && (
-                    <img src={open.image} alt="" className="work-card__img" />
+                    <img src={open.image.src} alt="" className="work-card__img" />
                   )}
                 </div>
 
                 <h2>
-                  <Typography>{open.title}</Typography>
+                  <Typography>{open.company}</Typography>
                 </h2>
 
                 <Placeholder />

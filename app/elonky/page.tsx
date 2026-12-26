@@ -1,5 +1,12 @@
-
-import Typography from "@/app/components/styles/Typography";
+import type { CSSProperties } from "react";
+import Image from "next/image";
+import { PageTitle, SectionTitle, Text } from "@/app/ui/components/Titles";
+import MetaColumn from "@/app/ui/components/MetaColumn";
+import Typography from "@/app/ui/styles/Typography";
+import elonky from "@/app/images/elonky/elonky.svg";
+import footerImage from "@/app/images/elonky/footer.png";
+import homePageBuilderImage from "@/app/images/elonky/home-page-builder.png";
+import mails from "@/app/images/elonky/mails.png";
 
 const CSS = `
 :root {
@@ -22,6 +29,8 @@ const CSS = `
 }
 
 .detail-content {
+  width: 100%;
+  min-width: 0;
   grid-column: 2 / 5;
   padding-bottom: 120px;
 }
@@ -33,18 +42,49 @@ const CSS = `
   background-color: var(--tile);
 }
 
+/* PROJECT IMAGES */
+.project-images {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 48px;
+}
+
+.project-image {
+  margin-top: 12px;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.project-image img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.project-image-row {
+  display: grid;
+  grid-template-columns: var(--cols);
+  gap: 12px;
+  align-items: start;
+}
+
 /* PROJECT HEADER */
 .project-title {
   display: block;
-  margin-top: 20px;
 }
 
 /* PROJECT METADATA */
 .project-meta-grid {
-  margin-top: 32px;
+  margin-top: 24px;
+  margin-bottom: 24px;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px;
 }
 
 .meta-column {
@@ -59,12 +99,13 @@ const CSS = `
 
 /* OVERVIEW */
 .overview-section {
-  margin-top: 80px;
+  margin-top: 12px;
+  padding: 12px 16px;
+  background-color: var(--color-black-10);
 }
 
 .overview-label {
   display: block;
-  margin-bottom: 12px;
 }
 
 .overview-title {
@@ -88,28 +129,29 @@ const CSS = `
 @media (max-width: 1020px) {
   .detail-content {
     grid-column: 1 / -1;
-    padding-bottom: 80px;
-  }
-
-  .project-title {
-    margin-top: 36px;
+    padding-bottom: 24px;
   }
 
   .overview-section {
-    margin-top: 60px;
+    margin-top: 24px;
   }
 }
 
 /* MOBILE */
 @media (max-width: 640px) {
-  .project-title {
-    margin-top: 28px;
+  .project-images {
+    gap: 16px;
+    margin-top: 32px;
+  }
+
+  .project-image-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
 
   .project-meta-grid {
-    grid-template-columns: 1fr;
-    gap: 20px;
-    margin-top: 24px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
   }
 
   .overview-description {
@@ -125,99 +167,90 @@ export default function Elonky() {
 
       <main>
         <article className="detail-content">
+          <PageTitle title="Editing the homepage without code" />
 
-          {/* HERO MEDIA */}
-          <div className="project-cover-tile" />
-
-          {/* PROJECT TITLE */}
-          <div className="project-title" data-cursor="text">
-            <Typography variant="h1">
-              Simplified homepage management
-            </Typography>
+          {/* OVERVIEW + RESULT */}
+          <div className="project-meta-grid">
+            <MetaColumn
+              title="Overview"
+              className="min-[641px]:col-span-2"
+              items={[
+                "Designed and developed a homepage management tool that allows administrators to organize, customize, and update homepage content through an intuitive interface, without requiring code changes.",
+              ]}
+            />
+            <SectionTitle
+              subtitle="Content update time from"
+              title="2 days to 10 minutes"
+              captionPosition="bottom"
+            />
           </div>
-
+          <hr className="border-black-20" />
           {/* METADATA */}
           <div className="project-meta-grid">
+            <MetaColumn
+              title="Role"
+              items={[
+                "Product Designer",
+                "UI/UX Designer",
+                "Full-Stack Developer",
+              ]}
+            />
 
-            <div className="meta-column">
-              <div className="meta-column__label">
-                <Typography variant="small">
-                  Role
-                </Typography>
-              </div>
+            <MetaColumn
+              title="Focus"
+              items={["Admin Tools", "Workflow Optimization"]}
+            />
 
-              <Typography variant="text">
-                UI/UX designer
-              </Typography>
-
-              <Typography variant="text">
-                Full-Stack Developer
-              </Typography>
-            </div>
-
-            <div className="meta-column">
-              <div className="meta-column__label">
-                <Typography variant="small">
-                  Timeline
-                </Typography>
-              </div>
-
-              <Typography variant="text">
-                Spring 2026
-              </Typography>
-            </div>
-
-            <div className="meta-column">
-              <div className="meta-column__label">
-                <Typography variant="small">
-                  Focus
-                </Typography>
-              </div>
-
-              <Typography variant="text">
-                Admin Tools
-              </Typography>
-
-              <Typography variant="text">
-                Workflow Optimization
-              </Typography>
-            </div>
-
+            <MetaColumn title="Timeline" items={["Spring 2026"]} />
           </div>
 
-          {/* OVERVIEW */}
+          {/* IMAGES */}
+          <figure className="project-image">
+            <Image
+              src={homePageBuilderImage}
+              alt="Elonky homepage builder interface"
+              sizes="(max-width: 1020px) 100vw, 960px"
+              style={{ width: "100%", height: "auto" }}
+            />
+          </figure>
+
+          {/* column widths follow aspect ratios, so both images have equal height */}
+          <div
+            className="project-image-row"
+            style={
+              {
+                "--cols": `minmax(0, ${footerImage.width / footerImage.height}fr) minmax(0, ${mails.width / mails.height}fr)`,
+              } as CSSProperties
+            }
+          >
+            <figure className="project-image">
+              <Image
+                src={footerImage}
+                alt="Elonky website footer design"
+                sizes="(max-width: 640px) 100vw, 480px"
+                style={{ width: "100%", height: "auto" }}
+              />
+              <figcaption>
+                <Typography variant="small">Footer pages</Typography>
+              </figcaption>
+            </figure>
+
+            <figure className="project-image">
+              <Image
+                src={mails}
+                alt="Elonky email designs"
+                sizes="(max-width: 640px) 100vw, 480px"
+                style={{ width: "100%", height: "auto" }}
+              />
+              <figcaption>
+                <Typography variant="small">Template email designs</Typography>
+              </figcaption>
+            </figure>
+          </div>
+
           <section className="overview-section">
-
-            <div className="overview-label">
-              <Typography variant="caption">
-                Overview
-              </Typography>
-            </div>
-
-            <div className="overview-title" data-cursor="text">
-              <Typography variant="h2">
-                Homepage Management System
-              </Typography>
-            </div>
-
-            <div className="overview-description">
-              <Typography variant="text">
-                Designed and developed an internal tool that enables
-                administrators to manage and arrange homepage content
-                efficiently, without requiring direct code changes.
-              </Typography>
-            </div>
-
-            {/* NDA NOTICE */}
-            <div className="nda-banner">
-              <Typography variant="caption">
-                Due to an NDA, the interface remains private, but I’d be
-                happy to share more details upon request.
-              </Typography>
-            </div>
-
+            <Text text="Due to an NDA, the interface remains private, but I’d be happy to share more details upon request." />
           </section>
-
         </article>
       </main>
     </div>

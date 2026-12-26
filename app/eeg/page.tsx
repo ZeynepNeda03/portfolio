@@ -2,6 +2,9 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import { PageTitle, SectionTitle, SubTitle, Text } from "@/app/ui/components/Titles";
+import MetaColumn from "@/app/ui/components/MetaColumn";
+import Typography from "@/app/ui/styles/Typography";
 
 import step1 from "@/app/images/step1.png";
 import step2 from "@/app/images/step2.png";
@@ -26,113 +29,140 @@ import brainwear from "@/app/images/brainwear.webp";
 import headspace from "@/app/images/headspace.png";
 
 const CSS = `
-@import url('https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@500;600&display=swap');
-@import url('https://api.fontshare.com/v2/css?f[]=satoshi@500;600&display=swap');
-
-:root { --black: #161616; --tile: #d9d9d9; --panel: #E6E4E3; }
 .eeg-page,
-.eeg-page * ,
-.eeg-page *::before,
-.eeg-page *::after {
+.eeg-page * {
   box-sizing: border-box;
 }
+
 .eeg-page {
   width: 100%;
-  min-width: 0;
   min-height: 100vh;
-  color: var(--black);
-  font-family: 'Satoshi', sans-serif;
-  font-weight: 500;
-  background: var(--bg);
 }
-  
-.detail-content { width: 100%; max-width: 960px; min-width: 0; margin: 0 auto; padding-bottom: 120px; }
-.cover { aspect-ratio: 16 / 10; background: var(--tile); }
-.part { display: flex; flex-direction: column; gap: 10px; margin-bottom: 80px; }
 
-/* Grids */
-.grid-2, .grid-3 { display: grid; gap: 20px; }
-.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 10px 0; }
-.grid-3 { grid-template-columns: repeat(3, 1fr); }
-.grid-3.meta { gap: 24px; margin: 20px 0 40px; }
-.grid-3.tight { gap: 10px; }
-.grid-item { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-
-/* Typography */
-.project-title, .title, .subtitle, .desc-bold, .step-caption, .competitor-title { font-family: 'Host Grotesk', sans-serif; }
-.project-title { margin-top: 20px; font-size: 36px; line-height: 44px; letter-spacing: -0.03em; font-weight: 500; }
-.title { font-size: 22px; line-height: 28px; letter-spacing: -0.03em; font-weight: 500; }
-.subtitle { font-size: 18px; line-height: 28px; letter-spacing: -0.01em; font-weight: 500; }
-.label { font-size: 15px; line-height: 22px; letter-spacing: -0.01em; opacity: 0.4; }
-.desc-bold { font-size: 16px; line-height: 24px; letter-spacing: -0.01em; font-weight: 500; }
-.desc { font-size: 15px; line-height: 22px; letter-spacing: -0.01em; opacity: 0.6; margin-bottom: 10px; }
-.small-label { font-size: 14px; line-height: 20px; opacity: 0.4; margin-bottom: 6px; }
-.small-value { font-size: 14px; line-height: 24px; opacity: 0.6; }
-.heading-group { display: flex; flex-direction: column; gap: 5px; }
-
-/* Panels & media stages */
-.panel { background: var(--panel); padding: 20px; }
-.panel.col { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
-.panel.video-card { min-height: 480px; padding: 10px; overflow: hidden; }
-.panel.split { display: flex; align-items: stretch; gap: 20px; }
-.panel.report { padding-bottom: 0; gap: 20px; }
-
-.stage { position: relative; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.stage.tall { height: 380px; }
-.stage.phone { max-width: 280px; margin: 0 auto; }
-.stage.fit { width: fit-content; }
-.stage img, .stage video { display: block; width: 100%; height: 100%; object-fit: contain; }
-.stage.fit img { height: auto; }
-
-.pill { padding: 6px 12px; border: 1px solid rgba(0,0,0,0.2); border-radius: 10px; font-size: 12px; opacity: 0.8; margin-bottom: 8px; }
-
-/* Steps */
-.steps-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 20px 0 40px; }
-.step-item { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
-.step-image { position: relative; width: 80%; max-width: 220px; height: 160px; margin-bottom: 10px; }
-.step-caption { font-size: 16px; line-height: 24px; letter-spacing: -0.01em; white-space: pre-line; }
-.step-arrow { color: #B0B0B0; font-size: 24px; margin-top: -44px; flex-shrink: 0; }
-
-/* Competitors */
-.competitor-card { background: rgba(0,0,0,0.05); padding: 20px; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-.competitor-icon { width: 40px; height: 40px; border-radius: 10px; overflow: hidden; background: #fff; border: 1px solid rgba(0,0,0,0.06); box-shadow: 0 4px 10px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
-.competitor-title { font-size: 16px; line-height: 1.2; margin-bottom: 5px; }
-.competitor-pos { font-size: 13px; line-height: 16px; opacity: 0.5; }
-.competitor-section { display: flex; flex-direction: column; gap: 4px; }
-.competitor-item { font-size: 14px; line-height: 20px; opacity: 0.7; }
-
-/* Iterations */
-.split-col { flex: 1.4; display: flex; flex-direction: column; gap: 16px; justify-content: center; align-items: center; }
-.split-text { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
-.iteration-image { width: 60%; height: 320px; }
-.iteration-buttons { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-.iteration-btn { padding: 6px 14px; border-radius: 6px; border: 1px solid transparent; background: transparent; font: 500 13px 'Satoshi', sans-serif; color: rgba(25,25,25,0.6); cursor: pointer; transition: all 0.2s ease; }
-.iteration-btn:hover { background: rgba(0,0,0,0.05); }
-.iteration-btn.active { background: var(--black); color: #fff; border-color: var(--black); }
-
-/* Responsive */
-@media (max-width: 1000px) {
-  .article-inner { padding: 0; }
-  .detail-content { padding-bottom: 80px; }
-  .project-title { font-size: 32px; font-weight: 600; margin-top: 36px; }
-  .title { font-size: 24px; }
+.eeg-page .detail-content {
+  width: 100%;
+  min-width: 0;
+  padding-bottom: 120px;
 }
-@media (max-width: 768px) {
-  .panel.split, .panel.report { flex-direction: column; }
-  .iteration-image { width: 100%; height: 280px; }
+
+.eeg-page .cover {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: var(--color-black-10);
 }
+
+.eeg-page .part {
+  margin-top: 64px;
+}
+
+/* GRIDS */
+.eeg-page .project-meta-grid,
+.eeg-page .grid-2 {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.eeg-page .project-meta-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px;
+  margin: 24px 0;
+}
+
+.eeg-page .grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.eeg-page .grid-end {
+  align-self: end;
+}
+
+/* IMAGES AND VIDEOS */
+.eeg-page figure {
+  min-width: 0;
+  margin: 12px 0;
+}
+
+.eeg-page img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+
+.eeg-page .full img {
+  width: 100%;
+}
+
+.eeg-page .media {
+  position: relative;
+  width: 100%;
+  height: 380px;
+}
+
+.eeg-page .media video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* BOXES */
+.eeg-page .box {
+  min-width: 0;
+  padding: 12px 16px;
+  background-color: var(--color-black-10);
+}
+
+/* ITERATIONS */
+.eeg-page .iteration-image {
+  position: relative;
+  width: 100%;
+  height: 320px;
+}
+
+.eeg-page .iteration-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.eeg-page .iteration-btn {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.eeg-page .iteration-btn.active {
+  background: var(--color-black-20);
+}
+
+@media (max-width: 1020px) {
+  .eeg-page .detail-content {
+    padding-bottom: 24px;
+  }
+}
+
 @media (max-width: 640px) {
-  .project-title { font-size: 28px; margin-top: 28px; }
-  .grid-2, .grid-3 { grid-template-columns: 1fr; gap: 20px; }
-  .iteration-image { height: 240px; }
+  .eeg-page .project-meta-grid,
+  .eeg-page .grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .eeg-page .media {
+    height: 320px;
+  }
+
+  .eeg-page .iteration-image {
+    height: 220px;
+  }
 }
 `;
-
-const META = [
-  { label: "Role", values: ["UI/UX designer", "Full-Stack Developer"] },
-  { label: "Timeline", values: ["Spring 2026"] },
-  { label: "Focus", values: ["Admin Tools", "Workflow Optimization"] },
-];
 
 const STEPS = [
   { img: step1, text: "1. Detect\nbrain activity" },
@@ -178,6 +208,12 @@ const ITERATIONS = [
   { label: "5th", image: iter5, title: "Finalizing the Timeline View", description: "Only the signal’s highest and lowest points are shown in the graph background to avoid overwhelming the user with excessive data." },
 ];
 
+const NEEDS = [
+  { title: "Understanding over numbers", desc: "Users need explanations that help them understand what their brain activity means, rather than simply seeing numerical results." },
+  { title: "Simple session experience", desc: "Unnecessary interruptions and complex controls can make sessions less comfortable." },
+  { title: "Progress over time", desc: "Users need a way to compare previous sessions and recognize changes in their activity." },
+  { title: "Personalization", desc: "Different users have different goals, making flexible session experiences important." },
+];
 
 export default function CaseStudy() {
   const [active, setActive] = useState(0);
@@ -200,331 +236,247 @@ export default function CaseStudy() {
       <style>{CSS}</style>
 
       <article className="detail-content">
-        <div className="cover" />
+        <PageTitle title="Making brain activity easier to understand" />
 
-        <div className="article-inner">
-          {/* INTRO */}
-          <h1 className="project-title">Making brain activity easier to understand</h1>
+        <div className="project-meta-grid">
+          <MetaColumn
+            title="Overview"
+            className="min-[641px]:col-span-2"
+            items={[
+              "Transforming complex brain activity data into clear, accessible insights through simplified reporting, intuitive navigation, and focused session experiences.",
+            ]}
+          />
+          <SectionTitle
+            subtitle="Correctly explained their session results"
+            title="4 of 5"
+            captionPosition="bottom"
+          />
+        </div>
 
-          <div className="grid-3 meta">
-            {META.map((m) => (
-              <div key={m.label}>
-                <p className="small-label" style={{ marginBottom: 8 }}>{m.label}</p>
-                {m.values.map((v) => (
-                  <p className="small-value" key={v}>{v}</p>
-                ))}
+        <hr className="border-black-20" />
+
+        {/* METADATA */}
+        <div className="project-meta-grid">
+          <MetaColumn title="Role" items={["UI/UX Designer", "Full-Stack Developer"]} />
+          <MetaColumn title="Focus" items={["Admin Tools", "Workflow Optimization"]} />
+          <MetaColumn title="Timeline" items={["Spring 2026"]} />
+        </div>
+
+        <figure>
+          <div className="cover" />
+        </figure>
+
+
+        {/* WHAT IS EEG */}
+        <section className="part">
+          <SectionTitle subtitle="Background" title="So what is EEG, you may ask?" />
+          <Text text="EEG measures electrical activity through electrodes placed on or near the scalp, revealing patterns of brain activity." />
+          <figure className="full">
+            <Image src={whatisEEG} alt="What is EEG" sizes="(max-width: 1020px) 100vw, 960px" />
+          </figure>
+          <Text text="Traditionally used in clinical environments, consumer EEG devices have made this technology accessible outside clinical settings." />
+
+          <SubTitle title="Problem: Accessing brain data is easy; understanding it is not." />
+          <div className="project-meta-grid">
+            {PROBLEMS.map((p) => (
+              <SubTitle key={p.title} title={p.title} subtitle={p.desc} />
+            ))}
+          </div>
+        </section>
+
+        {/* SOLUTION */}
+        <section className="part">
+          <SectionTitle subtitle="Solution" title="Simplifying the EEG Experience" />
+          <SubTitle title="Core Flow" />
+          <div className="grid-2">
+            <figure>
+              <div className="media">
+                <video src="/videos/onboarding.mp4" autoPlay loop muted playsInline />
+              </div>
+              <figcaption>
+                <Typography variant="small">Learning to use headband</Typography>
+              </figcaption>
+            </figure>
+            <div className="grid-end">
+              <SubTitle
+                title="Understanding over numbers"
+                subtitle="The Home page displays assigned sessions and weekly progress, while the Sessions page lets users create custom routines."
+              />
+            </div>
+          </div>
+
+          <div className="grid-2">
+            <figure>
+              <div className="media">
+                <video src="/videos/onboarding.mp4" autoPlay loop muted playsInline />
+              </div>
+              <figcaption>
+                <Typography variant="small">Learning to use headband</Typography>
+              </figcaption>
+            </figure>
+            <div className="grid-end">
+              <SubTitle
+                title="Understanding over numbers"
+                subtitle="The Home page displays assigned sessions and weekly progress, while the Sessions page lets users create custom routines."
+              />
+            </div>
+          </div>
+
+          <div className="grid-2">
+            <figure>
+              <div className="media">
+                <video src="/videos/onboarding.mp4" autoPlay loop muted playsInline />
+              </div>
+              <figcaption>
+                <Typography variant="small">Learning to use headband</Typography>
+              </figcaption>
+            </figure>
+            <div className="grid-end">
+              <SubTitle
+                title="Understanding over numbers"
+                subtitle="The Home page displays assigned sessions and weekly progress, while the Sessions page lets users create custom routines."
+              />
+            </div>
+          </div>
+
+          <Text text="Records provide daily tracking with filters, while Analytics offers long-term trends to help users monitor progress." />
+        </section>
+
+        {/* RESEARCH */}
+        <section className="part">
+          <SectionTitle subtitle="Research & Discovery" title="Who is the target audience?" />
+          <figure className="full">
+            <Image src={userSearch} alt="User search overview" sizes="(max-width: 1020px) 100vw, 960px" />
+          </figure>
+          <Text text="Interviews focused on adults (18+) interested in monitoring their own or their loved ones’ brain activity, with little to no prior EEG knowledge. The age requirement reflects the product's cost and intended adult market." />
+
+          <div className="grid-2">
+            {NEEDS.map((n) => (
+              <div className="box" key={n.title}>
+                <SubTitle title={n.title} subtitle={n.desc} />
               </div>
             ))}
           </div>
+        </section>
 
-          {/* OVERVIEW */}
-          <section className="part">
-            <div className="heading-group">
-              <p className="label">Overview</p>
-              <h2 className="title">So what is EEG, you may ask?</h2>
+        {/* DESIGN DECISIONS */}
+        <section className="part">
+          <SectionTitle subtitle="Design Decisions" title="Session and Report" />
+
+          <div className="grid-2">
+            <figure>
+              <Image src={colorSvg} alt="Color system" />
+              <figcaption>
+                <Typography variant="small">WCAG-compliant colors were carefully selected to improve readability for users with visual impairments.</Typography>
+              </figcaption>
+            </figure>
+            <figure>
+              <Image src={sessionCircle} alt="Overall result highlight" />
+              <figcaption>
+                <Typography variant="small">Instead of showing every performance level, highlight the user&apos;s overall result.</Typography>
+              </figcaption>
+            </figure>
+          </div>
+
+          <figure>
+            <Image src={updown} alt="Neutral score change indicators" />
+            <figcaption>
+              <Typography variant="small">Score changes use neutral arrows instead of colors to keep feedback non-judgmental</Typography>
+            </figcaption>
+          </figure>
+
+          <Text text="Each session type features a dedicated experience with tailored activities, measurements, and insights based on its specific goals." />
+          <figure className="full">
+            <Image src={sessionTypes} alt="Session types" sizes="(max-width: 1020px) 100vw, 960px" />
+          </figure>
+
+          <SubTitle title="Session Score" subtitle="An overall score helps users understand their EEG results at a glance" />
+          <figure>
+            <div className="media">
+              <video src="/videos/sessionScore.mp4" autoPlay loop muted playsInline />
             </div>
+          </figure>
 
-            <p className="desc">
-              EEG measures electrical activity through electrodes placed on or near the scalp, revealing patterns of brain activity.
-            </p>
+          <SubTitle title="Metric Cards" />
+          <figure className="full">
+            <Image src={descriptions} alt="Report mockup" sizes="(max-width: 1020px) 100vw, 960px" />
+          </figure>
+          <Text text="Score changes use neutral arrows instead of colors to keep feedback non-judgmental" />
 
-            <div className="stage">
-              <Image src={whatisEEG} alt="whatisEEG" />
+          <SubTitle title="Showing actual data to user" subtitle="We balanced traditional EEG wave aesthetics with a simplified layout to avoid dashboard fatigue." />
+          <div className="box">
+            <div className="iteration-image">
+              <Image src={current.image} alt={`Iteration ${active + 1}`} fill style={{ objectFit: "contain" }} />
             </div>
-
-            <p className="desc">
-              Traditionally used in clinical environments, consumer EEG devices have made this technology accessible outside clinical settings.
-            </p>
-
-            <h3 className="subtitle">Problem: Accessing brain data is easy; understanding it is not.</h3>
-
-            <div className="grid-3">
-              {PROBLEMS.map((p) => (
-                <div className="grid-item" key={p.title}>
-                  <p className="desc-bold">{p.title}</p>
-                  <p className="desc">{p.desc}</p>
-                </div>
+            <div className="iteration-buttons">
+              {ITERATIONS.map((it, i) => (
+                <button
+                  key={it.label}
+                  type="button"
+                  className={`iteration-btn${i === active ? " active" : ""}`}
+                  onClick={() => setActive(i)}
+                >
+                  <Typography variant="small">{it.label}</Typography>
+                </button>
               ))}
             </div>
-          </section>
+            <SubTitle title={current.title} subtitle={current.description} />
+          </div>
 
-          {/* SOLUTION */}
-          <section className="part">
-            <div className="heading-group">
-              <p className="label">Solution</p>
-              <h2 className="title">Simplifying the EEG Experience</h2>
-            </div>
+          <figure className="full">
+            <Image src={oneSec} alt="Final view" sizes="(max-width: 1020px) 100vw, 960px" />
+          </figure>
+          <Text text="Only signal highs and lows are highlighted in the background to prevent cognitive overload." />
+        </section>
 
-            <p className="desc">
-              Focusing on making EEG insights easier through simplified session reports, customizable experiences, and distraction-free sessions.
-            </p>
-
-            <hr style={{ backgroundColor: "#1a1a1a", opacity: "0.4" }}></hr>
-
-            <p className="label">Core Flow</p>
-            <div className="grid-2">
-              <div className="panel video-card col">
-                <div className="stage tall">
-                  <video src="/videos/onboarding.mp4" autoPlay loop muted playsInline />
-                </div>
-                <span className="pill">Learning to use headband</span>
+        {/* FINAL UI */}
+        <section className="part">
+          <SectionTitle subtitle="Final UI" title="Onboarding & Testing" />
+          <div className="grid-2">
+            <figure>
+              <div className="media">
+                <video src="/videos/onboarding.mp4" autoPlay loop muted playsInline />
               </div>
-              <div className="grid-item" style={{
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "flex-end",
-                height: "100%" // Adjust height as needed
-              }}>
-                <p className="desc-bold">Understanding over numbers</p>
-                <p className="desc">
-                  The Home page displays assigned sessions and weekly progress, while the Sessions page lets users create custom routines.
-                </p>
+              <figcaption>
+                <Typography variant="small">Learning to use headband</Typography>
+              </figcaption>
+            </figure>
+            <figure>
+              <div className="media">
+                <video src="/videos/onboarding2final.mp4" autoPlay loop muted playsInline />
               </div>
-            </div>
+              <figcaption>
+                <Typography variant="small">Test session and see the result</Typography>
+              </figcaption>
+            </figure>
+          </div>
 
-            <div className="grid-2">
-              <div className="panel video-card col">
-                <div className="stage tall">
-                  <video src="/videos/onboarding.mp4" autoPlay loop muted playsInline />
-                </div>
-                <span className="pill">Learning to use headband</span>
+          <SubTitle title="Sessions & Reports" />
+          <div className="grid-2">
+            <figure>
+              <div className="media">
+                <video src="/videos/homePage.mp4" autoPlay loop muted playsInline />
               </div>
-              <div className="grid-item" style={{
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "flex-end",
-                height: "100%" // Adjust height as needed
-              }}>
-                <p className="desc-bold">Understanding over numbers</p>
-                <p className="desc">
-                  The Home page displays assigned sessions and weekly progress, while the Sessions page lets users create custom routines.
-                </p>
+            </figure>
+            <figure>
+              <div className="media">
+                <video src="/videos/sessions.mp4" autoPlay loop muted playsInline />
               </div>
-            </div>
+            </figure>
+          </div>
+          <Text text="The Home page displays assigned sessions and weekly progress, while the Sessions page lets users create custom routines." />
 
-            <div className="grid-2">
-              <div className="panel video-card col">
-                <div className="stage tall">
-                  <video src="/videos/onboarding.mp4" autoPlay loop muted playsInline />
-                </div>
-                <span className="pill">Learning to use headband</span>
-              </div>
-              <div className="grid-item" style={{
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "flex-end",
-                height: "100%" // Adjust height as needed
-              }}>
-                <p className="desc-bold">Understanding over numbers</p>
-                <p className="desc">
-                  The Home page displays assigned sessions and weekly progress, while the Sessions page lets users create custom routines.
-                </p>
-              </div>
-            </div>
-            <p className="desc">
-              Records provide daily tracking with filters, while Analytics offers long-term trends to help users monitor progress.
-            </p>
-          </section>
-
-          {/* RESEARCH */}
-          <section className="part">
-            <div className="heading-group">
-              <p className="label">Research & Discovery</p>
-              <h2 className="title">Who is the target audience?</h2>
-            </div>
-
-            <div className="stage">
-              <Image src={userSearch} alt="User search overview" />
-            </div>
-            <p className="desc">
-              Interviews focused on adults (18+) interested in monitoring their own or their loved ones’ brain activity, with
-              little to no prior EEG knowledge. The age requirement reflects the product's cost and intended adult market.
-            </p>
-
-            <div style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(2, 1fr)",
-              gap: "10px",
-            }}>
-              <div className="grid-item" style={{ width: "100%", background: "rgb(25,25,25,0.05)", padding: "10px" }}>
-                <p className="desc-bold">Understanding over numbers</p>
-                <p className="desc">Users need explanations that help them understand what their brain activity means, rather than
-                  simply seeing numerical results.</p>
-              </div>
-
-              <div className="grid-item" style={{ width: "100%", background: "rgb(25,25,25,0.05)", padding: "10px" }}>
-                <p className="desc-bold">Simple session experience</p>
-                <p className="desc">Unnecessary interruptions and complex controls can make sessions less comfortable.</p>
-              </div>
-
-              <div className="grid-item" style={{ width: "100%", background: "rgb(25,25,25,0.05)", padding: "10px" }}>
-                <p className="desc-bold">Progress over time</p>
-                <p className="desc">Users need a way to compare previous sessions and recognize changes in their activity.</p>
-              </div>
-
-              <div className="grid-item" style={{ width: "100%", background: "rgb(25,25,25,0.05)", padding: "10px" }}>
-                <p className="desc-bold">Personalization</p>
-                <p className="desc">Different users have different goals, making flexible session experiences important.</p>
-              </div>
-            </div>
-          </section>
-
-          {/* DESIGN DECISIONS */}
-          <section className="part">
-            <p className="label">Design Decisions</p>
-
-
-            <div className="panel split">
-              <div className="split-col">
-                <div className="stage fit">
-                  <Image src={colorSvg} alt="Color system or design tokens" />
-                </div>
-                <p className="desc">
-                  WCAG-compliant colors were carefully selected to improve readability for users with visual impairments.
-                </p>
-
-                <div className="split-col">
-                  <div className="stage fit">
-                    <Image src={updown} alt="Neutral score change indicators" />
-                  </div>
-                  <p className="desc">Score changes use neutral arrows instead of colors to keep feedback non-judgmental</p>
-                </div>
-              </div>
-
-              <div className="split-col">
-                <div className="stage fit">
-                  <Image src={sessionCircle} alt="Overall result highlight" />
-                </div>
-                <p className="desc">
-                  Instead of showing every performance level, highlight the user's overall result.
-                </p>
-              </div>
-            </div>
-
-            <h3 className="subtitle">Session and Report</h3>
-
-            <p className="desc">
-              Each session type features a dedicated experience with tailored activities, measurements, and insights
-              based on its specific goals.
-            </p>
-
-            <div className="stage">
-              <Image src={sessionTypes} alt="Session types" />
-            </div>
-
-            {/* Session score */}
-            <div className="panel report col">
-              <div className="grid-item" style={{ width: "100%" }}>
-                <p className="desc-bold">Session Score</p>
-                <p className="desc">An overall score helps users understand their EEG results at a glance</p>
-              </div>
-              <div className="stage phone">
-                <video src="/videos/sessionScore.mp4" autoPlay loop muted playsInline />
-              </div>
-            </div>
-
-            {/* Metric cards */}
-            <p className="desc-bold" style={{ marginTop: 20 }}>Metric Cards</p>
-            <div className="stage">
-              <Image src={descriptions} alt="Report Mockup" />
-            </div>
-            <p className="desc">Score changes use neutral arrows instead of colors to keep feedback non-judgmental</p>
-
-            {/* Iterations */}
-            <h3 className="subtitle">Showing actual data to user</h3>
-            <p className="desc">
-              We balanced traditional EEG wave aesthetics with a simplified layout to avoid dashboard fatigue.
-            </p>
-
-            <div className="panel split">
-              <div className="split-col">
-                <div className="stage iteration-image">
-                  <Image src={current.image} alt={`Iteration ${active + 1}`} width={600} height={400} priority />
-                </div>
-
-                <div className="iteration-buttons">
-                  {ITERATIONS.map((it, i) => (
-                    <button
-                      key={it.label}
-                      className={`iteration-btn${i === active ? " active" : ""}`}
-                      onClick={() => setActive(i)}
-                    >
-                      {it.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="split-text">
-                <p className="desc-bold">{current.title}</p>
-                <p className="desc">{current.description}</p>
-              </div>
-            </div>
-
-            {/* Final view */}
-            <div className="stage">
-              <Image src={oneSec} alt="Final view" />
-            </div>
-            <p className="desc">
-              Only signal highs and lows are highlighted in the background to prevent cognitive overload.
-            </p>
-          </section>
-
-          <section className="part">
-
-            <p className="label">Final UI</p>
-
-            <h3 className="subtitle">Onboarding & Testing</h3>
-            <div className="grid-2">
-              <div className="panel video-card col">
-                <div className="stage tall">
-                  <video src="/videos/onboarding.mp4" autoPlay loop muted playsInline />
-                </div>
-                <span className="pill">Learning to use headband</span>
-              </div>
-              <div className="panel video-card col">
-                <div className="stage tall">
-                  <video src="/videos/onboarding2final.mp4" autoPlay loop muted playsInline />
-                </div>
-                <span className="pill">Test session and see the result</span>
-              </div>
-            </div>
-
-            <h3 className="subtitle">Sessions & Reports</h3>
-            <div className="grid-2">
-              <div className="panel video-card col">
-                <div className="stage tall">
-                  <video src="/videos/homePage.mp4" autoPlay loop muted playsInline />
-                </div>
-              </div>
-              <div className="panel video-card col">
-                <div className="stage tall">
-                  <video src="/videos/sessions.mp4" autoPlay loop muted playsInline />
-                </div>
-              </div>
-            </div>
-            <p className="desc">
-              The Home page displays assigned sessions and weekly progress, while the Sessions page lets users create custom routines.
-            </p>
-
-            <h3 className="subtitle">Analysis & Records</h3>
-            <div className="grid-2">
-              <div className="panel video-card col">
-                <div className="stage tall">
-                  <Image src={analysis} alt="Analysis" fill style={{ objectFit: "contain" }} />
-                </div>
-              </div>
-              <div className="panel video-card col">
-                <div className="stage tall">
-                  <Image src={records} alt="Records" fill style={{ objectFit: "contain" }} />
-                </div>
-              </div>
-            </div>
-            <p className="desc">
-              Records provide daily tracking with filters, while Analytics offers long-term trends to help users monitor progress.
-            </p>
-          </section>
-        </div>
+          <SubTitle title="Analysis & Records" />
+          <div className="grid-2">
+            <figure className="full">
+              <Image src={analysis} alt="Analysis" sizes="(max-width: 640px) 100vw, 480px" />
+            </figure>
+            <figure className="full">
+              <Image src={records} alt="Records" sizes="(max-width: 640px) 100vw, 480px" />
+            </figure>
+          </div>
+          <Text text="Records provide daily tracking with filters, while Analytics offers long-term trends to help users monitor progress." />
+        </section>
       </article>
     </div>
   );

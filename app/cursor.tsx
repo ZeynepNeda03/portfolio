@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import Typography from "@/app/components/styles/Typography";
+import Typography from "@/app/ui/styles/Typography";
 
 type Mode = "default" | "project" | "button" | "text";
 type CursorState = { mode: Mode; height?: number; centerY?: number };
@@ -16,13 +16,13 @@ html.has-custom-cursor * {
 }
 
 ::selection {
-  background: #252525;
-  color: #F2F0EF !important;
+  background: #000000;
+  color: #FFFFFF !important;
 }
 
 ::-moz-selection {
-  background: #252525;
-  color: #F2F0EF !important;
+  background: #000000;
+  color: #FFFFFF !important;
 }
 
 .cur {
