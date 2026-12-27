@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Typography from "@/app/ui/styles/Typography";
 
-type Mode = "default" | "project" | "button" | "text";
+type Mode = "default" | "project" | "compress" | "button" | "text";
 type CursorState = { mode: Mode; height?: number; centerY?: number };
 
 // Text bar width, relative to the hovered font size
@@ -28,7 +28,6 @@ html.has-custom-cursor * {
 .cur {
   --text-h: 20px;
   --text-w: 2px;
-  --d: 1.5px; /* color fringe width */
   --a: 4px;   /* triangle: top/left reach */
   --b: 8px;   /* triangle: point reach */
   position: fixed;
@@ -39,7 +38,6 @@ html.has-custom-cursor * {
   pointer-events: none;
   z-index: 9999;
   opacity: 0;
-  isolation: isolate; /* layers multiply with each other, not the page */
   will-change: transform;
   transition: opacity .1s linear;
 }
@@ -60,12 +58,10 @@ html.has-custom-cursor * {
   top: -200px;
   width: 400px;
   height: 400px;
-  mix-blend-mode: multiply;
+  background: #C70000;
   transform-origin: 200px 200px;
   --r: 0deg;
-  --x: 0px;
-  --y: 0px;
-  transform: rotate(var(--r)) translate(var(--x), var(--y));
+  transform: rotate(var(--r));
 
   /* DEFAULT: right triangle. Resized with --a / --b, never with scale */
   clip-path: polygon(
@@ -80,32 +76,17 @@ html.has-custom-cursor * {
     clip-path .2s cubic-bezier(.16, 1, .3, 1);
 }
 
-/* CMY LAYERS: offsets sit inside the rotate, so fringes turn with the triangle */
-
-.cur__shape--c {
-  background: #00AEEF;
-  --x: calc(var(--d) * -1);
-}
-
-.cur__shape--m {
-  background: #EC008C;
-  --y: calc(var(--d) * -1);
-}
-
-.cur__shape--y {
-  background: #FFF200;
-}
-
-/* PROJECT: left-pointing triangle */
+/* PROJECT: down-pointing triangle */
 .cur[data-mode="project"] .cur__shape {
-  --r: -45deg;
+  --r: -135deg;
+}
+
+/* COMPRESS: up-pointing triangle */
+.cur[data-mode="compress"] .cur__shape {
+  --r: 45deg;
 }
 
 /* TEXT: bar matching the hovered text size */
-.cur[data-mode="text"] {
-  --d: .75px; /* thinner, so the bar stays readable */
-}
-
 .cur[data-mode="text"] .cur__shape {
   clip-path: polygon(
     calc(200px - var(--text-w) / 2) calc(200px - var(--text-h) / 2),
@@ -115,14 +96,14 @@ html.has-custom-cursor * {
   );
 }
 
-/* PROJECT LABEL */
+/* LABEL */
 
 .cur__label {
   position: absolute;
   left: 7px;
   top: 0;
   white-space: nowrap;
-  display: grid; /* stacks the three text layers */
+  color: #C70000;
 
   opacity: 0;
   transform: translate(-10px, -50%);
@@ -134,7 +115,8 @@ html.has-custom-cursor * {
     clip-path .2s cubic-bezier(.4, 0, 1, 1);
 }
 
-.cur[data-mode="project"] .cur__label {
+.cur[data-mode="project"] .cur__label,
+.cur[data-mode="compress"] .cur__label {
   opacity: 1;
   transform: translate(0, -50%);
   clip-path: inset(-2px -2px -2px -2px);
@@ -145,24 +127,24 @@ html.has-custom-cursor * {
     clip-path .45s cubic-bezier(.16, 1, .3, 1) .1s;
 }
 
-.cur__ink {
-  grid-area: 1 / 1;
-  mix-blend-mode: multiply;
+.cur__text {
+  display: none;
 }
 
-/* Same directions as the left-pointing triangle */
-.cur__ink--c {
-  color: #00AEEF;
-  translate: -1px 1px; /* down-left */
+.cur[data-mode="project"] .cur__text--project,
+.cur[data-mode="compress"] .cur__text--compress {
+  display: inline;
 }
 
-.cur__ink--m {
-  color: #EC008C;
-  translate: -1px -1px; /* up-left */
+/* both triangles are wide: room for the gap, text level with the triangle */
+.cur[data-mode="project"] .cur__label {
+  left: 17px;
+  top: 1px;
 }
 
-.cur__ink--y {
-  color: #FFF200;
+.cur[data-mode="compress"] .cur__label {
+  left: 17px;
+  top: -1px;
 }
 
 /* CLICK AND LINK SIZES (order matters) */
@@ -175,7 +157,6 @@ html.has-custom-cursor * {
 .cur[data-mode="button"] {
   --a: 3px;
   --b: 6px;
-  --d: 1px;
 }
 
 .cur[data-clicking="true"][data-mode="button"] {
@@ -262,8 +243,14 @@ function stateFromElement(
   if (!el) return { mode: "default" };
 
   if (el.closest('[data-cursor="project"]')) return { mode: "project" };
-  if (el.closest('[data-cursor="button"]')) return { mode: "button" };
-  if (el.closest("a, button, [role='button']")) return { mode: "button" };
+
+  // Links and buttons inside an open case study keep their own cursor
+  const control = el.closest("a, button, [role='button'], [data-cursor='button']");
+  const compress = el.closest('[data-cursor="compress"]');
+
+  // the banner is itself a link, so it carries data-cursor="compress" directly
+  if (control && control !== compress) return { mode: "button" };
+  if (compress && !el.closest(`${TEXT_INPUT}, video[controls]`)) return { mode: "compress" };
 
   // Inputs have no text nodes to measure: use the font size, follow the pointer
   if (el.closest(TEXT_INPUT)) {
@@ -286,9 +273,11 @@ function stateFromElement(
 }
 
 export default function Cursor({
-  label = "View Project",
+  label = "Extend Case",
+  compressLabel = "Compress Project",
 }: {
   label?: string;
+  compressLabel?: string;
 }) {
   const [enabled, setEnabled] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -360,18 +349,20 @@ export default function Cursor({
       if (!raf) raf = requestAnimationFrame(frame);
     };
 
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType && e.pointerType !== "mouse") return;
+    let px = -100;
+    let py = -100;
+    let timer = 0;
 
+    const apply = () => {
       const { mode, height, centerY } = stateFromElement(
-        document.elementFromPoint(e.clientX, e.clientY),
-        e.clientX,
-        e.clientY
+        document.elementFromPoint(px, py),
+        px,
+        py
       );
 
-      tx = e.clientX;
+      tx = px;
       // Over text, lock the bar to the line so it covers the letters exactly
-      ty = centerY ?? e.clientY;
+      ty = centerY ?? py;
 
       if (first) {
         x = tx;
@@ -396,12 +387,27 @@ export default function Cursor({
       schedule();
     };
 
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+
+      px = e.clientX;
+      py = e.clientY;
+      apply();
+    };
+
+    // the page can change under a still pointer (scroll, open, compress)
+    const refresh = () => {
+      if (!first) apply();
+    };
+
     const onDown = () => {
       root.dataset.clicking = "true";
     };
 
     const onUp = () => {
       root.dataset.clicking = "false";
+      window.clearTimeout(timer);
+      timer = window.setTimeout(refresh, 100);
     };
 
     const onLeave = () => {
@@ -415,6 +421,7 @@ export default function Cursor({
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown);
     window.addEventListener("pointerup", onUp);
+    window.addEventListener("scroll", refresh, { passive: true });
     document.documentElement.addEventListener("mouseleave", onLeave);
     document.documentElement.addEventListener("mouseenter", onEnter);
 
@@ -422,6 +429,8 @@ export default function Cursor({
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("scroll", refresh);
+      window.clearTimeout(timer);
       document.documentElement.removeEventListener("mouseleave", onLeave);
       document.documentElement.removeEventListener("mouseenter", onEnter);
 
@@ -445,14 +454,11 @@ export default function Cursor({
         data-clicking="false"
         aria-hidden="true"
       >
-        <div className="cur__shape cur__shape--c" />
-        <div className="cur__shape cur__shape--m" />
-        <div className="cur__shape cur__shape--y" />
+        <div className="cur__shape" />
 
         <Typography variant="text" className="cur__label">
-          <span className="cur__ink cur__ink--c">{label}</span>
-          <span className="cur__ink cur__ink--m">{label}</span>
-          <span className="cur__ink cur__ink--y">{label}</span>
+          <span className="cur__text cur__text--project">{label}</span>
+          <span className="cur__text cur__text--compress">{compressLabel}</span>
         </Typography>
       </div>
     </>

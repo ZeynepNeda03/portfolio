@@ -11,19 +11,20 @@ import React, {
 import Link from "next/link";
 
 import elonkyImg from "@/app/images/elonky/elonky.svg";
-import planning from "@/app/images/planning.svg";
-import designing from "@/app/images/designing.svg";
-import building from "@/app/images/building.svg";
 
 import Typography from "@/app/ui/styles/Typography";
 import EegPage from "@/app/eeg/page";
 import ElonkyPage from "@/app/elonky/page";
 import WidgetsPage from "@/app/widgets/page";
-import CaseStudyCard from "@/app/ui/components/CaseStudy";
+import MetaColumn from "@/app/ui/components/MetaColumn";
 
 const CSS = `
 :root {
-  --pad: 24px;
+  --bg-page: #fafafa;
+  --edge: clamp(16px, 2.1vw, 40px);
+  --slide-w: 46.9vw;
+  --slide-gap: 2.06vw;
+  --slide-start: 26.55vw;
   --content: 720px;
 }
 
@@ -34,284 +35,313 @@ const CSS = `
 html, body, #root {
   width: 100%;
   max-width: none;
-  background: var(--color-background);
+  background: var(--bg-page);
 }
 
 html {
-  scroll-behavior: smooth;
   scrollbar-gutter: stable;
-}
-
-html[data-instant-scroll="true"] {
-  scroll-behavior: auto;
 }
 
 body {
   overflow-x: hidden;
-  background: var(--color-background);
   color: var(--color-black-100);
 }
 
 .page {
   min-height: 100vh;
   min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  padding: var(--pad);
-  background: var(--color-background);
-  color: var(--color-black-100);
+  background: var(--bg-page);
 }
 
-.page :where(h1, h2, h3),
-.page .case__back {
+.page :where(h1, h2, h3) {
   font: inherit;
-}
-
-/* TOP NAV */
-
-.topnav {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 24px;
-}
-
-.topnav a,
-.intro a {
-  color: var(--color-black-60);
-  text-decoration: underline dashed 1px;
-  text-underline-offset: 4px;
-  transition: color 0.15s ease;
-}
-
-.topnav a * {
-  color: inherit;
-}
-
-.topnav a:hover,
-.topnav a[aria-current="page"],
-.intro a:hover {
-  color: var(--color-black-100);
-  text-decoration-style: solid;
-}
-
-/* no underline on Widgets, Play, Resume */
-.topnav a,
-.topnav a * {
-  text-decoration: none;
-}
-
-/* inactive: black-40, active and hover: black-100 */
-.topnav a {
-  color: var(--color-black-40);
-}
-
-.topnav a:hover,
-.topnav a[aria-current="page"] {
-  color: var(--color-black-100);
-}
-
-/* MAIN COLUMN */
-
-.site-main {
-  width: 100%;
-  max-width: var(--content);
-  margin: 0 auto;
-  flex: 1;
-  padding-top: 72px;
-}
-
-/* INTRO */
-
-.intro {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  margin: 0 auto 120px;
-  text-align: center;
-  color: var(--color-black-40);
-}
-
-.intro p,
-.intro p > * {
-  color: var(--color-black-80);
-}
-
-.intro p a,
-.intro p a * {
-  color: var(--color-black-100);
-}
-
-.intro p a:hover,
-.intro p a:hover * {
-  color: var(--color-black-100);
-}
-
-.process-rail {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-}
-
-.process-rail__item {
-  flex: 0 1 160px;
-  min-width: 0;
-  aspect-ratio: 1;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.process-rail__item img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.process-rail__item:hover {
-  transform: translateY(-3px);
-  opacity: 0.65;
-}
-
-/* LEFT NAV: works + case study subsections */
-
-.side-nav {
-  position: fixed;
-  left: calc(var(--pad) + 16px);
-  top: 50%;
-  translate: 0 -50%;
-  width: 170px;
-  max-height: 80vh;
-  overflow-y: auto;
-  display: none;
-}
-
-.side-nav ul {
-  list-style: none;
   margin: 0;
-  padding: 0 0 0 13px;
 }
 
-.side-nav ul ul {
-  padding-left: 39px;
-}
-
-.side-nav button {
-  position: relative;
+.page button {
   background: none;
   border: 0;
-  padding: 2px 0;
+  padding: 0;
   font: inherit;
   text-align: left;
   cursor: pointer;
   color: var(--color-black-40);
 }
 
-.side-nav button * {
+.page button * {
   color: inherit;
 }
 
-.side-nav button:hover,
-.side-nav button[aria-current="true"] {
+/* HEADER */
+
+.header {
+  position: fixed; /* stays on top and takes no height */
+  z-index: 3;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: var(--edge);
+}
+
+.header .header__home {
+  width: 15px;
+  height: 15px;
+  background: var(--color-black-100);
+}
+
+.header nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.header nav a,
+.header nav a * {
+  text-decoration: none;
+  color: var(--color-black-40);
+}
+
+.header nav a:hover *,
+.header nav a[aria-current="page"] * {
   color: var(--color-black-100);
 }
 
-.side-nav button .side-nav__tags {
-  display: inline;
-  margin-left: 12px;
+/* HOME: SLIDER */
+
+.home {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 9.66vh 0 96px;
+  overflow-x: clip;
+  scroll-margin-top: 0;
+}
+
+.stage-row {
+  height: calc(36.5vh - 21px); /* puts the headline on the middle line */
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent 2%, #000 11%, #000 89%, transparent 98%);
+}
+
+.stage-row[data-intro="true"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.track {
+  display: flex;
+  gap: var(--slide-gap);
+  height: 100%;
+  margin-left: var(--slide-start);
+  translate: calc(var(--i) * (var(--slide-w) + var(--slide-gap)) * -1) 0;
+  transition: translate 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.slide {
+  flex: 0 0 var(--slide-w);
+  height: 100%;
+  opacity: 0.5;
+  cursor: pointer;
+  transition: opacity 0.4s ease, visibility 0.4s;
+}
+
+.slide[data-active="true"] {
+  opacity: 1;
+}
+
+.slide--cover {
+  display: block;
+  background: #d9d9d9;
+}
+
+.slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  width: var(--slide-w);
+  margin: 3.84vh 0 0 var(--slide-start);
+}
+
+.summary {
+  scroll-margin-top: calc(var(--edge) + 56px);
+}
+
+.summary__meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.summary__overview {
+  grid-column: span 2;
+}
+
+.summary__result {
+  display: flex;
+  flex-direction: column;
+}
+
+/* DETAIL: only the current cover stays */
+
+.page[data-expanded="true"] .slide:not([data-active="true"]) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* LEFT NAV */
+
+.side-nav {
+  position: fixed;
+  z-index: 2;
+  left: var(--edge);
+  top: 50vh; /* with --shift, the current item is exactly in the middle */
+  transform: translateY(calc(var(--shift) * -1));
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.side-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.side-nav li,
+.side-nav__intro {
+  display: block;
+  margin-bottom: 14px;
+}
+
+.side-nav li {
+  position: relative;
+}
+
+.side-nav li:last-child {
+  margin-bottom: 0;
+}
+
+.page .side-nav button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.page .side-nav .side-nav__intro {
+  display: inline-flex;
+  align-items: center;
+}
+
+.side-nav li > button {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.page .side-nav button:hover,
+.page .side-nav button[aria-current="true"] {
+  color: var(--color-black-100);
+}
+
+.page .side-nav .side-nav__tag {
+  margin-left: 0;
+  line-height: 1;
   color: var(--color-black-40);
   transition: color 0.2s ease;
 }
 
-.side-nav button:hover .side-nav__tags,
-.side-nav button[aria-current="true"] .side-nav__tags {
+.page .side-nav button:hover .side-nav__tag,
+.page .side-nav button:focus-visible .side-nav__tag,
+.page .side-nav button[aria-current="true"] .side-nav__tag {
   color: var(--color-black-60);
 }
 
-.side-nav .side-nav__intro {
-  margin-left: 13px;
+/* only the active subsection is black, even when another moves under the pointer */
+
+.page .side-nav ul ul button:not([aria-current="true"]):hover {
+  color: var(--color-black-60);
 }
 
-.side-nav ul ul button[aria-current="true"] {
-  color: var(--color-black-60);
+/* subsections: locked to one vertical column past the longest tag */
+
+.side-nav ul ul {
+  --row: 22px;
+  position: absolute;
+  left: 164px;
+  top: 50%;
+  white-space: nowrap;
+  transform: translateY(calc((var(--sub) + 0.5) * var(--row) * -1));
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.side-nav ul ul li {
+  display: flex;
+  align-items: center;
+  height: var(--row);
+  margin: 0;
+}
+
+.side-nav ul ul button {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
 }
 
 .side-nav ul ul button[aria-current="true"]::before {
   content: "";
   position: absolute;
-  left: -12px;
-  top: calc(50% + 1px);
-  width: 5px;
-  height: 10px;
+  left: -18px;
+  top: 50%;
+  width: 8px;
+  height: 14px;
   translate: 0 -50%;
   background: var(--color-black-100);
   clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 
-/* SOCIAL ICONS */
+/* LINKS */
 
-.socials {
+.links {
+  position: fixed;
+  z-index: 2;
+  right: var(--edge);
+  bottom: var(--edge);
   display: flex;
-  justify-content: center;
-  gap: 20px;
-  margin-top: 56px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
 }
 
-.socials a {
-  display: flex;
-  width: 22px;
-  height: 22px;
-  align-items: center;
-  justify-content: center;
+.links a {
+  text-decoration: none;
+}
+
+.page .links a * {
   color: var(--color-black-60);
-  transition: color 0.2s ease, transform 0.2s ease;
 }
 
-.socials a:hover {
+.page .links a:hover * {
   color: var(--color-black-100);
-  transform: translateY(-2px);
-}
-
-.socials svg {
-  width: 18px;
-  height: 18px;
-  display: block;
-  fill: currentColor;
-}
-
-.socials svg[fill="none"] {
-  fill: none;
-}
-
-/* SCROLL TARGETS */
-
-[data-section] {
-  scroll-margin-top: var(--pad);
-}
-
-/* WORK LIST */
-
-.work {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 48px;
-  align-items: start;
-}
-
-.work[hidden] {
-  display: none;
-}
-
-.work-card__img {
-  display: block;
-  width: 100%;
-  height: auto;
-  object-fit: contain;
 }
 
 /* CASE / WIDGET CONTENT */
 
+.site-main {
+  width: 100%;
+  max-width: var(--content);
+  margin: 0 auto;
+  padding: 72px 24px;
+}
+
 .case {
+  scroll-margin-top: 24px;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -324,49 +354,149 @@ body {
   gap: 8px;
 }
 
-/* WIDE SCREENS: room in the side margins */
+.case__img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 
-@media (min-width: 1280px) {
-  .side-nav {
-    display: block;
-  }
+[data-section] {
+  scroll-margin-top: 24px;
+}
 
-  .topnav__works {
+/* WIDGETS: same column as the home covers */
+
+.site-main--widgets {
+  width: var(--slide-w);
+  max-width: none;
+  margin: 0 0 0 var(--slide-start);
+  padding: 9.66vh 0 96px;
+}
+
+@media (max-width: 800px) {
+  .page[data-view="widgets"] .side-nav {
     display: none;
-  }
-
-  .socials {
-    position: fixed;
-    right: calc(var(--pad) + 16px);
-    top: 50%;
-    translate: 0 -50%;
-    flex-direction: column;
-    margin: 0;
   }
 }
 
 /* MOBILE */
 
-@media (max-width: 600px) {
-  .topnav {
-    gap: 16px;
+@media (max-width: 800px) {
+  :root {
+    --slide-w: 84vw;
+    --slide-gap: 4vw;
+    --slide-start: 8vw;
   }
 
-  .site-main {
-    padding-top: 40px;
+  .header {
+    background: var(--bg-page);
   }
 
-  .work {
-    gap: 40px;
+  .summary {
+    scroll-margin-top: 72px;
+  }
+
+  .case,
+  [data-section] {
+    scroll-margin-top: 84px;
+  }
+
+  .stage-row {
+    mask-image: none;
+  }
+
+  .headline * {
+    font-size: 1.5rem !important;
+  }
+
+  .page[data-view="home"] .side-nav {
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    padding: 12px var(--edge);
+    background: var(--bg-page);
+    transform: none;
+  }
+
+  .page[data-view="home"] .side-nav ul ul {
+    display: none;
+  }
+
+  .summary__meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .summary__overview {
+    grid-column: auto;
+  }
+
+  .page[data-view="home"] .side-nav,
+  .page[data-view="home"] .side-nav ul {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .page[data-view="home"] .side-nav li,
+  .page[data-view="home"] .side-nav__intro {
+    margin: 0;
+  }
+
+  .page[data-view="home"] {
+    padding-bottom: 120px; /* room for the links column */
+  }
+
+  .page[data-view="home"] .links {
+    bottom: calc(var(--edge) + 40px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .slide,
+  .side-nav,
+  .side-nav ul ul {
+    transition: none;
   }
 }
 `;
+
+const INTRO =
+  "I am Zeynep Neda, a designer with an engineer’s mindset, focused on health and wellness products.";
+
+const LINKS = [
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/YOUR-USERNAME/" },
+  { label: "Twitter", href: "https://twitter.com/YOUR-USERNAME" },
+  { label: "Email", href: "mailto:YOUR-EMAIL" },
+  { label: "Resume", href: "/resume.pdf" },
+];
+
+type Summary = {
+  overview: string;
+  result: { value: string; label: string };
+};
+
+const SUMMARIES: Record<string, Summary> = {
+  "brain-activity": {
+    overview:
+      "Transforming complex brain activity data into clear, accessible insights through simplified reporting, intuitive navigation, and focused session experiences.",
+    result: {
+      value: "4 of 5",
+      label: "Correctly explained their session results",
+    },
+  },
+  elonky: {
+    overview:
+      "Designed and developed a homepage management tool that allows administrators to organize, customize, and update homepage content through an intuitive interface, without requiring code changes.",
+    result: { value: "2 days to 10 minutes", label: "Content update time" },
+  },
+};
 
 const PROJECTS = [
   {
     id: "brain-activity",
     company: "EEG",
-    tags: ["EEG", "Health"],
+    tags: ["HealthTech", "Health"],
     title: "| Making brain activity easier to understand",
     status: "Handed off",
     href: "/eeg",
@@ -375,7 +505,7 @@ const PROJECTS = [
   {
     id: "food-travel",
     company: "adhd",
-    tags: ["ADHD", "Health"],
+    tags: ["Productivity", "Health"],
     title: "| Project title",
     status: "In progress",
     href: "/eeg1",
@@ -384,7 +514,7 @@ const PROJECTS = [
   {
     id: "elonky",
     company: "Elonky",
-    tags: ["AdminTools", "UX"],
+    tags: ["B2B", "UX"],
     title: "| Editing the homepage without code",
     status: "Shipped",
     href: "/elonky",
@@ -393,7 +523,7 @@ const PROJECTS = [
   {
     id: "discovery",
     company: "Discovery",
-    tags: ["Tag", "Tag"],
+    tags: ["TravelTech", "Tag"],
     title: "| Project title",
     status: "Coming soon",
     href: "/discovery",
@@ -432,30 +562,32 @@ const isPlainClick = (e: MouseEvent) =>
   !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
 
 export default function Page() {
-  // IMPORTANT:
-  // Keep initial state identical on server and client.
-  // Read URL parameters only after mounting.
-
   const [openId, setOpenId] = useState<string | null>(null);
   const [widgetsOpen, setWidgetsOpen] = useState(false);
   const [sections, setSections] = useState<string[]>([]);
   const [activeSection, setActiveSection] = useState(0);
+  const [slide, setSlide] = useState(0);
 
-  const [hovered, setHovered] = useState<string | null>(null);
-  const [activeWork, setActiveWork] = useState("intro");
+  const [navShift, setNavShift] = useState(0);
+  const [navHovered, setNavHovered] = useState(false);
 
+  const navRef = useRef<HTMLElement>(null);
+  const homeRef = useRef<HTMLElement>(null);
   const caseRef = useRef<HTMLElement>(null);
-  const listScroll = useRef(0);
-  const wasOpen = useRef(false);
   const scrollFrame = useRef<number | null>(null);
+  const wheelLock = useRef(0);
+  const jumpTimer = useRef<number | null>(null); // set while a click is scrolling
+  const touchX = useRef(0);
 
-  const open = PROJECTS.find((p) => p.id === openId);
   const detailOpen = Boolean(openId || widgetsOpen);
 
   const getSectionEls = () =>
     Array.from(
       caseRef.current?.querySelectorAll<HTMLElement>("[data-section]") ?? []
     );
+
+  const step = (dir: number) =>
+    setSlide((i) => Math.min(PROJECTS.length, Math.max(0, i + dir)));
 
   /* URL / HISTORY */
 
@@ -466,11 +598,10 @@ export default function Page() {
       const id = caseFromUrl();
       setOpenId(id);
       setWidgetsOpen(id ? false : widgetsFromUrl());
+      if (id) setSlide(PROJECTS.findIndex((p) => p.id === id) + 1);
     };
 
-    // Synchronize after hydration.
     syncFromUrl();
-
     window.addEventListener("popstate", syncFromUrl);
 
     return () => {
@@ -479,26 +610,67 @@ export default function Page() {
     };
   }, []);
 
-  /* SCROLL POSITION */
+  /* expanded: keep the banner image in view, then reveal the brief and case study below */
 
   useLayoutEffect(() => {
-    const html = document.documentElement;
-    html.dataset.instantScroll = "true";
-
-    if (detailOpen) {
-      wasOpen.current = true;
+    if (openId) {
+      homeRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
       window.scrollTo({ top: 0, behavior: "auto" });
-    } else if (wasOpen.current) {
-      wasOpen.current = false;
-      window.scrollTo({ top: listScroll.current, behavior: "auto" });
     }
+  }, [openId, widgetsOpen, slide]);
 
-    const raf = requestAnimationFrame(() => {
-      delete html.dataset.instantScroll;
-    });
+  /* LEFT NAV: move the current item to the middle */
 
-    return () => cancelAnimationFrame(raf);
-  }, [detailOpen, openId, widgetsOpen]);
+  useLayoutEffect(() => {
+    if (navHovered) return;
+
+    const el = navRef.current?.querySelector<HTMLElement>(
+      '[data-nav-current="true"]'
+    );
+    const nav = navRef.current;
+
+    if (el && nav) {
+      const box = el.getBoundingClientRect();
+      setNavShift(box.top - nav.getBoundingClientRect().top + box.height / 2);
+    }
+  }, [slide, openId, widgetsOpen, sections, activeSection, navHovered]);
+
+  /* ARROW KEYS ON HOME */
+
+  useEffect(() => {
+    if (detailOpen) return;
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight") step(1);
+      if (e.key === "ArrowLeft") step(-1);
+    };
+
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [detailOpen]);
+
+  /* SCROLL: next / previous case study, one per gesture */
+
+  const onWheel = (e: React.WheelEvent) => {
+    if (detailOpen) return;
+
+    const delta =
+      Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (Math.abs(delta) < 8) return;
+
+    const canScroll =
+      delta > 0
+        ? window.innerHeight + window.scrollY <
+          document.documentElement.scrollHeight - 2
+        : window.scrollY > 1;
+
+    const now = Date.now();
+    const locked = now < wheelLock.current;
+    wheelLock.current = now + (locked || canScroll ? 200 : 600);
+
+    if (!locked && !canScroll) step(delta > 0 ? 1 : -1);
+  };
 
   /* GET SECTIONS */
 
@@ -515,6 +687,19 @@ export default function Page() {
     setActiveSection(0);
   }, [openId, widgetsOpen, detailOpen]);
 
+  /* CLICK-TO-SCROLL LOCK */
+
+  const endJump = () => {
+    if (jumpTimer.current !== null) window.clearTimeout(jumpTimer.current);
+    jumpTimer.current = null;
+  };
+
+  // the lock ends once no scroll event has arrived for a moment
+  const waitForScrollEnd = () => {
+    endJump();
+    jumpTimer.current = window.setTimeout(endJump, 150);
+  };
+
   /* TRACK ACTIVE SECTION */
 
   useEffect(() => {
@@ -526,16 +711,21 @@ export default function Page() {
 
       const threshold = window.innerHeight * 0.3;
       let currentIndex = 0;
+      let currentTop = -Infinity;
 
       els.forEach((el, i) => {
-        if (el.getBoundingClientRect().top <= threshold) {
+        const { top } = el.getBoundingClientRect();
+
+        if (top <= threshold && top > currentTop + 1) {
           currentIndex = i;
+          currentTop = top;
         }
       });
 
       const atPageBottom =
+        window.scrollY > 0 &&
         window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 5;
+          document.documentElement.scrollHeight - 5;
 
       if (atPageBottom) {
         currentIndex = els.length - 1;
@@ -545,6 +735,12 @@ export default function Page() {
     };
 
     const handleScroll = () => {
+      // during a click-to-scroll, keep the clicked item selected
+      if (jumpTimer.current !== null) {
+        waitForScrollEnd();
+        return;
+      }
+
       if (scrollFrame.current !== null) return;
 
       scrollFrame.current = requestAnimationFrame(() => {
@@ -558,7 +754,17 @@ export default function Page() {
     window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", handleScroll);
 
+    // if the person scrolls themselves, follow them again right away
+    window.addEventListener("wheel", endJump, { passive: true });
+    window.addEventListener("touchstart", endJump, { passive: true });
+    window.addEventListener("keydown", endJump);
+
     return () => {
+      window.removeEventListener("wheel", endJump);
+      window.removeEventListener("touchstart", endJump);
+      window.removeEventListener("keydown", endJump);
+      endJump();
+
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleScroll);
 
@@ -576,56 +782,8 @@ export default function Page() {
     if (!target) return;
 
     setActiveSection(i);
+    waitForScrollEnd();
     target.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
-  /* HOME PAGE: which part is on screen */
-
-  useEffect(() => {
-    if (detailOpen) return;
-
-    const onScroll = () => {
-      let current = "intro";
-
-      if (window.scrollY > 50) {
-        const middle = window.innerHeight / 2;
-
-        PROJECTS.forEach((p) => {
-          const el = document.getElementById(p.id);
-          if (el && el.getBoundingClientRect().top <= middle) current = p.id;
-        });
-
-        const atPageBottom =
-          window.innerHeight + window.scrollY >=
-          document.documentElement.scrollHeight - 5;
-
-        if (atPageBottom) current = PROJECTS[PROJECTS.length - 1].id;
-      }
-
-      setActiveWork(current);
-    };
-
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [detailOpen]);
-
-  const isCurrent = (id: string) =>
-    detailOpen ? openId === id : activeWork === id;
-
-  // h3 when hovered or on screen
-  const navVariant = (id: string, current: boolean) =>
-    current || hovered === id ? "h3" : "caption";
-
-  /* HOVER: SCROLL TO A WORK ON THE HOME PAGE */
-
-  const scrollToWork = (id: string) => {
-    if (detailOpen) return;
-
-    document
-      .getElementById(id)
-      ?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
   /* OPEN CASE STUDY / WIDGETS */
@@ -638,233 +796,279 @@ export default function Page() {
     if (detailOpen) {
       window.history.replaceState(null, "", url);
     } else {
-      listScroll.current = window.scrollY;
       window.history.pushState(null, "", url);
     }
 
     setOpenId(id);
     setWidgetsOpen(id === null);
+    if (id) setSlide(PROJECTS.findIndex((p) => p.id === id) + 1);
   };
 
-  /* BACK TO WORKS */
+  /* COMPRESS: close the case study, stay on the same project */
 
-  const goToWorks = (e: MouseEvent) => {
-    if (!isPlainClick(e)) return;
-
-    e.preventDefault();
-
+  const compress = () => {
     window.history.pushState(null, "", "/");
+    setOpenId(null);
+  };
+
+  const onCompressClick = (e: MouseEvent) => {
+    // same condition as the custom cursor, so a tap on mobile never closes it
+    if (!window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 768px)").matches) return;
+    if (!isPlainClick(e)) return;
+    if ((e.target as Element).closest("a, button, input, textarea, select, video[controls], summary, label")) return;
+    if (window.getSelection()?.toString()) return; // selecting text
+
+    compress();
+  };
+
+  /* BACK TO INTRODUCTION */
+
+  const goHome = () => {
+    if (detailOpen) window.history.pushState(null, "", "/");
 
     setOpenId(null);
     setWidgetsOpen(false);
+    setSlide(0);
   };
 
+  const current = slide > 0 ? PROJECTS[slide - 1] : null;
+  const summary = current ? SUMMARIES[current.id] : undefined;
+  const expanded = Boolean(current && openId === current.id);
+
   return (
-    <div className="page">
+    <div
+      className="page"
+      data-view={widgetsOpen ? "widgets" : "home"}
+      data-expanded={expanded}
+    >
       <style>{CSS}</style>
 
-      {/* TOP NAV */}
+      {/* HEADER */}
 
-      <nav className="topnav" aria-label="Main">
-        <Link
-          className="topnav__works"
-          href="/"
-          onClick={goToWorks}
-          aria-current={!widgetsOpen ? "page" : undefined}
-        >
-          <Typography variant="caption">Works</Typography>
-        </Link>
-        <Link
-          href="/widgets"
-          onClick={(e) => openDetail(e, "?view=widgets", null)}
-          aria-current={widgetsOpen ? "page" : undefined}
-        >
-          <Typography variant="caption">Widgets</Typography>
-        </Link>
-        <Link href="/playground">
-          <Typography variant="caption">Play</Typography>
-        </Link>
-        <a href="/resume.pdf" target="_blank" rel="noopener noreferrer">
-          <Typography variant="caption">Resume</Typography>
-        </a>
-      </nav>
+      <header className="header">
+        <button
+          type="button"
+          className="header__home"
+          onClick={goHome}
+          aria-label="Home"
+        />
+
+        <nav aria-label="Main">
+          <Link
+            href="/widgets"
+            onClick={(e) => openDetail(e, "?view=widgets", null)}
+            aria-current={widgetsOpen ? "page" : undefined}
+          >
+            <Typography variant="caption">Widget</Typography>
+          </Link>
+          <Link href="/playground">
+            <Typography variant="caption">Playground</Typography>
+          </Link>
+        </nav>
+      </header>
 
       {/* LEFT NAV */}
 
-      <nav className="side-nav" aria-label="Works">
-        <ul>
-          {PROJECTS.map((p, index) => (
-            <li key={p.id}>
-              <button
-                type="button"
-                aria-current={isCurrent(p.id) ? "true" : undefined}
-                onMouseEnter={() => {
-                  setHovered(p.id);
-                  scrollToWork(p.id);
-                }}
-                onMouseLeave={() => setHovered(null)}
-                onClick={(e) => openDetail(e, `?case=${p.id}`, p.id)}
-              >
-                <Typography variant={navVariant(p.id, isCurrent(p.id))}>
-                  <span>{String(index + 1).padStart(3, "0")}</span>
-                  <span className="side-nav__tags">
-                    {p.tags.map((tag) => `#${tag}`).join(" ")}
-                  </span>
-                </Typography>
-              </button>
+      <nav
+        ref={navRef}
+        className="side-nav"
+        aria-label="Works"
+        onMouseEnter={() => setNavHovered(true)}
+        onMouseLeave={() => setNavHovered(false)}
+        style={{ "--shift": `${navShift}px` } as React.CSSProperties}
+      >
+        <button
+          type="button"
+          className="side-nav__intro"
+          data-nav-current={!detailOpen && slide === 0}
+          aria-current={!detailOpen && slide === 0 ? "true" : undefined}
+          onMouseEnter={() => !detailOpen && setSlide(0)}
+          onClick={goHome}
+        >
+          <Typography variant={!detailOpen && slide === 0 ? "h2" : "caption"}>
+            Hello!
+          </Typography>
+        </button>
 
-              {openId === p.id && sections.length > 0 && (
-                <ul>
-                  {sections.map((label, i) => (
-                    <li key={label + i}>
-                      <button
-                        type="button"
-                        aria-current={
-                          activeSection === i ? "true" : undefined
-                        }
-                        onMouseEnter={() => setHovered(label)}
-                        onMouseLeave={() => setHovered(null)}
-                        onClick={() => goToSection(i)}
-                      >
-                        <Typography
-                          variant={navVariant(label, activeSection === i)}
-                        >
-                          {label}
-                        </Typography>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ul>
+        {widgetsOpen ? (
+          <ul>
+            {sections.map((label, i) => (
+              <li key={label}>
+                <button
+                  type="button"
+                  aria-current={activeSection === i ? "true" : undefined}
+                  data-nav-current={activeSection === i}
+                  onClick={() => goToSection(i)}
+                >
+                  <Typography variant={activeSection === i ? "h2" : "caption"}>
+                    {label}
+                  </Typography>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ul>
+            {PROJECTS.map((p, index) => {
+              const active = detailOpen ? openId === p.id : slide === index + 1;
+
+              return (
+                <li key={p.id}>
+                  <button
+                    type="button"
+                    aria-current={active ? "true" : undefined}
+                    aria-label={`${p.company} #${p.tags[0]}`}
+                    data-nav-current={active}
+                    onMouseEnter={() => !detailOpen && setSlide(index + 1)}
+                    onFocus={() => !detailOpen && setSlide(index + 1)}
+                    onClick={(e) => openDetail(e, `?case=${p.id}`, p.id)}
+                  >
+                    <Typography variant={active ? "h2" : "caption"}>
+                      {String(index + 1).padStart(3, "0")}
+                    </Typography>
+                    <span className="side-nav__tag">
+                      <Typography variant="caption">#{p.tags[0]}</Typography>
+                    </span>
+                  </button>
+
+                  {openId === p.id && sections.length > 0 && (
+                    <ul
+                      style={{ "--sub": activeSection } as React.CSSProperties}
+                    >
+                      {sections.map((label, i) => (
+                        <li key={label + i}>
+                          <button
+                            type="button"
+                            aria-current={
+                              activeSection === i ? "true" : undefined
+                            }
+                            onClick={() => goToSection(i)}
+                          >
+                            <Typography variant="caption">
+                              {label}
+                            </Typography>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </nav>
 
-      <main className="site-main">
-        {/* INTRO */}
-
-        {!detailOpen && (
-          <header className="intro">
+      {!widgetsOpen ? (
+        <main
+          ref={homeRef}
+          className="home"
+          onWheel={onWheel}
+          onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (openId) return;
+            const dx = e.changedTouches[0].clientX - touchX.current;
+            if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+          }}
+        >
+          <div className="stage-row" data-intro={slide === 0}>
             <div
-              className="process-rail"
-              role="group"
-              aria-label="Design process"
+              className="track"
+              style={{ "--i": Math.max(0, slide - 1) } as React.CSSProperties}
             >
-              <div className="process-rail__item">
-                <img src={planning.src} alt="Planning" />
-              </div>
-              <div className="process-rail__item">
-                <img src={designing.src} alt="Designing" />
-              </div>
-              <div className="process-rail__item">
-                <img src={building.src} alt="Building" />
-              </div>
-            </div>
+              {PROJECTS.map((p, index) => {
+                const active = slide === index + 1;
 
-            <p data-cursor="text">
-              <Typography variant="display">
-                I am Zeynep Neda, a designer with an engineer’s mindset, focused on health and
-                wellness products.
+                return (
+                  <a
+                    key={p.id}
+                    href={p.href}
+                    className="slide slide--cover"
+                    aria-label={p.company}
+                    tabIndex={active ? 0 : -1}
+                    data-active={active}
+                    data-cursor={
+                      active ? (expanded ? "compress" : "project") : undefined
+                    }
+                    onClick={(e) => {
+                      if (active && expanded) {
+                        if (!isPlainClick(e)) return;
+                        e.preventDefault();
+                        compress();
+                      } else if (active || openId) {
+                        openDetail(e, `?case=${p.id}`, p.id);
+                      } else {
+                        e.preventDefault();
+                        setSlide(index + 1);
+                      }
+                    }}
+                  >
+                    {p.image && <img src={p.image.src} alt="" />}
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+
+          <div
+            className="content"
+            data-cursor={expanded ? "compress" : undefined}
+            onClick={expanded ? onCompressClick : undefined}
+          >
+            <h1 aria-live="polite">
+              <Typography variant="h1">
+                {current ? current.title.replace(/^\|\s*/, "") : INTRO}
               </Typography>
-            </p>
-          </header>
-        )}
+            </h1>
 
-        {/* PROJECT GRID */}
+            {summary && (
+              <div className="summary">
+                <div className="summary__meta">
+                  <MetaColumn
+                    title="Overview"
+                    className="summary__overview"
+                    items={[summary.overview]}
+                  />
 
-        <section className="work" id="work" hidden={detailOpen}>
-          {PROJECTS.map((p) => (
-            <div
-              key={p.id}
-              id={p.id}
-              data-cursor="project"
-              onClickCapture={(e) => openDetail(e, `?case=${p.id}`, p.id)}
-            >
-              <CaseStudyCard
-                title={p.company}
-                caption={p.title}
-                status={p.status}
-                href={p.href}
-                image={p.image}
-              />
-            </div>
-          ))}
-        </section>
-
-        {/* CASE STUDIES */}
-
-        {open && (
-          <article className="case" key={open.id} ref={caseRef}>
-            {CASES[open.id] ?? (
-              <>
-                <div className="work-card__image">
-                  {open.image && (
-                    <img src={open.image.src} alt="" className="work-card__img" />
-                  )}
+                  <div className="summary__result">
+                    <Typography variant="h2">{summary.result.value}</Typography>
+                    <Typography variant="caption">
+                      {summary.result.label}
+                    </Typography>
+                  </div>
                 </div>
-
-                <h2>
-                  <Typography>{open.company}</Typography>
-                </h2>
-
-                <Placeholder />
-              </>
+              </div>
             )}
-          </article>
-        )}
 
-        {/* WIDGETS */}
-
-        {widgetsOpen && (
-          <article className="case" key="widgets" ref={caseRef}>
+            {expanded && current && (
+              <article className="case" key={current.id} ref={caseRef}>
+                {CASES[current.id] ?? <Placeholder />}
+              </article>
+            )}
+          </div>
+        </main>
+      ) : (
+        <main className="site-main site-main--widgets">
+          <article className="case" ref={caseRef}>
             <WidgetsPage />
           </article>
-        )}
-      </main>
+        </main>
+      )}
 
-      {/* SOCIAL ICONS */}
+      {/* LINKS */}
 
-      <nav className="socials" aria-label="Social links">
-        <a
-          href="https://www.linkedin.com/in/YOUR-USERNAME/"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="LinkedIn"
-          title="LinkedIn"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35V8.98h3.42v1.57h.05c.48-.9 1.64-1.85 3.38-1.85 3.61 0 4.28 2.37 4.28 5.46v6.29ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12Zm1.78 13.02H3.56V8.98h3.56v11.47ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54c0 .96.79 1.73 1.77 1.73h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z" />
-          </svg>
-        </a>
-
-        <a
-          href="https://twitter.com/YOUR-USERNAME"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Twitter"
-          title="Twitter"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M18.9 2H22l-6.78 7.75L23.2 22h-6.25l-4.9-8.08L4.97 22H1.84l7.25-8.29L1.5 2h6.4l4.43 7.37L18.9 2Zm-1.1 18h1.73L6.97 3.88H5.11L17.8 20Z" />
-          </svg>
-        </a>
-
-        <a href="mailto:YOUR-EMAIL" aria-label="Email" title="Email">
-          <svg
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+      <div className="links">
+        {LINKS.map((l) => (
+          <a
+            key={l.label}
+            href={l.href}
+            target="_blank"
+            rel="noopener noreferrer"
           >
-            <rect x="2.5" y="4.5" width="19" height="15" rx="2" />
-            <path d="m3 6 9 7 9-7" />
-          </svg>
-        </a>
-      </nav>
+            <Typography variant="caption">{l.label}</Typography>
+          </a>
+        ))}
+      </div>
     </div>
   );
 }

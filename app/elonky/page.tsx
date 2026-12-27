@@ -170,7 +170,7 @@ export default function Elonky() {
           <PageTitle title="Editing the homepage without code" />
 
           {/* OVERVIEW + RESULT */}
-          <div className="project-meta-grid">
+          <div className="project-meta-grid" data-section="Overview">
             <MetaColumn
               title="Overview"
               className="min-[641px]:col-span-2"
@@ -186,7 +186,7 @@ export default function Elonky() {
           </div>
           <hr className="border-black-20" />
           {/* METADATA */}
-          <div className="project-meta-grid">
+          <div className="project-meta-grid" data-section="Role">
             <MetaColumn
               title="Role"
               items={[
@@ -205,7 +205,7 @@ export default function Elonky() {
           </div>
 
           {/* IMAGES */}
-          <figure className="project-image">
+          <figure className="project-image" data-section="Designs">
             <Image
               src={homePageBuilderImage}
               alt="Elonky homepage builder interface"

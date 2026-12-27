@@ -238,7 +238,7 @@ export default function CaseStudy() {
       <article className="detail-content">
         <PageTitle title="Making brain activity easier to understand" />
 
-        <div className="project-meta-grid">
+        <div className="project-meta-grid" data-section="Overview">
           <MetaColumn
             title="Overview"
             className="min-[641px]:col-span-2"
@@ -268,7 +268,7 @@ export default function CaseStudy() {
 
 
         {/* WHAT IS EEG */}
-        <section className="part">
+        <section className="part" data-section="Background">
           <SectionTitle subtitle="Background" title="So what is EEG, you may ask?" />
           <Text text="EEG measures electrical activity through electrodes placed on or near the scalp, revealing patterns of brain activity." />
           <figure className="full">
@@ -285,7 +285,7 @@ export default function CaseStudy() {
         </section>
 
         {/* SOLUTION */}
-        <section className="part">
+        <section className="part" data-section="Solution">
           <SectionTitle subtitle="Solution" title="Simplifying the EEG Experience" />
           <SubTitle title="Core Flow" />
           <div className="grid-2">
@@ -343,7 +343,7 @@ export default function CaseStudy() {
         </section>
 
         {/* RESEARCH */}
-        <section className="part">
+        <section className="part" data-section="Research">
           <SectionTitle subtitle="Research & Discovery" title="Who is the target audience?" />
           <figure className="full">
             <Image src={userSearch} alt="User search overview" sizes="(max-width: 1020px) 100vw, 960px" />
@@ -360,7 +360,7 @@ export default function CaseStudy() {
         </section>
 
         {/* DESIGN DECISIONS */}
-        <section className="part">
+        <section className="part" data-section="Design Decisions">
           <SectionTitle subtitle="Design Decisions" title="Session and Report" />
 
           <div className="grid-2">
@@ -430,7 +430,7 @@ export default function CaseStudy() {
         </section>
 
         {/* FINAL UI */}
-        <section className="part">
+        <section className="part" data-section="Final UI">
           <SectionTitle subtitle="Final UI" title="Onboarding & Testing" />
           <div className="grid-2">
             <figure>
