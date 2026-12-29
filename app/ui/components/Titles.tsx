@@ -66,6 +66,22 @@ export function SubTitle({
     );
 }
 
+export function SubText({
+    title,
+    text,
+    className = "",
+}: TitleProps) {
+    return (
+        <div
+            className={`flex flex-col mb-2! gap-2 items-left text-left
+                } ${className}`}
+        >
+            <Typography variant="h3">{title}</Typography>
+            <Typography variant="text">{text}</Typography>
+        </div>
+    );
+}
+
 // Body Text
 export function Text({
     text,

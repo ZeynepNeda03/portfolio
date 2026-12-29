@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import Image from "next/image";
-import { PageTitle, SectionTitle, SubTitle, Text } from "@/app/ui/components/Titles";
+import Image, { type StaticImageData } from "next/image";
+import { PageTitle, SectionTitle, SubText, SubTitle, Text } from "@/app/ui/components/Titles";
 import MetaColumn from "@/app/ui/components/MetaColumn";
 import Typography from "@/app/ui/styles/Typography";
 
@@ -30,139 +30,47 @@ import headspace from "@/app/images/headspace.png";
 
 const CSS = `
 .eeg-page,
-.eeg-page * {
-  box-sizing: border-box;
-}
+.eeg-page * { box-sizing: border-box; }
+.eeg-page { width: 100%; min-height: 100vh; }
+.eeg-page .detail-content { width: 100%; min-width: 0; padding-bottom: 120px;}
+.eeg-page .part { margin-top: 64px; }
 
-.eeg-page {
-  width: 100%;
-  min-height: 100vh;
-}
+.eeg-page .grid-2,
+.eeg-page .grid-3 { display: grid; gap: 12px; margin: 12px 0; }
+.eeg-page .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.eeg-page .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.eeg-page .meta { gap: 48px; margin: 24px 0; }
 
-.eeg-page .detail-content {
-  width: 100%;
-  min-width: 0;
-  padding-bottom: 120px;
-}
+.eeg-page figure { min-width: 0; margin: 12px 0; }
+.eeg-page img { display: block; max-width: 100%; height: auto; margin-inline: auto; }
+.eeg-page .full img { width: 100%; }
+.eeg-page .media { position: relative; width: 100%; height: 380px; }
+.eeg-page .media video { display: block; width: 100%; height: 100%; object-fit: contain; }
 
-.eeg-page .cover {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  background: var(--color-black-10);
-}
+.eeg-page .box { min-width: 0; padding: 12px 16px; background-color: var(--color-black-5); }
+.eeg-page .step { white-space: pre-line; text-align: center; }
+.eeg-page .icon { width: 48px; height: 48px; object-fit: contain; margin: 0 0 8px; }
+.eeg-page .todo { margin: 12px 0; padding: 8px 12px; border: 1px dashed currentColor; opacity: 0.6; }
 
-.eeg-page .part {
-  margin-top: 64px;
-}
-
-/* GRIDS */
-.eeg-page .project-meta-grid,
-.eeg-page .grid-2 {
-  display: grid;
-  gap: 12px;
-  margin: 12px 0;
-}
-
-.eeg-page .project-meta-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 48px;
-  margin: 24px 0;
-}
-
-.eeg-page .grid-2 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.eeg-page .grid-end {
-  align-self: end;
-}
-
-/* IMAGES AND VIDEOS */
-.eeg-page figure {
-  min-width: 0;
-  margin: 12px 0;
-}
-
-.eeg-page img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  margin-inline: auto;
-}
-
-.eeg-page .full img {
-  width: 100%;
-}
-
-.eeg-page .media {
-  position: relative;
-  width: 100%;
-  height: 380px;
-}
-
-.eeg-page .media video {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-/* BOXES */
-.eeg-page .box {
-  min-width: 0;
-  padding: 12px 16px;
-  background-color: var(--color-black-10);
-}
-
-/* ITERATIONS */
-.eeg-page .iteration-image {
-  position: relative;
-  width: 100%;
-  height: 320px;
-}
-
-.eeg-page .iteration-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin: 12px 0;
-}
-
-.eeg-page .iteration-btn {
-  padding: 6px 14px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  cursor: pointer;
-}
-
-.eeg-page .iteration-btn.active {
-  background: var(--color-black-20);
-}
+.eeg-page .iteration-image { position: relative; width: 100%; height: 320px; }
+.eeg-page .iteration-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0; }
+.eeg-page .iteration-btn { padding: 6px 14px; border: 0; border-radius: 6px; background: transparent; cursor: pointer; }
+.eeg-page .iteration-btn.active { background: var(--color-black-20); }
 
 @media (max-width: 1020px) {
-  .eeg-page .detail-content {
-    padding-bottom: 24px;
-  }
+  .eeg-page .detail-content { padding-bottom: 24px; }
 }
 
 @media (max-width: 640px) {
-  .eeg-page .project-meta-grid,
-  .eeg-page .grid-2 {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-  }
-
-  .eeg-page .media {
-    height: 320px;
-  }
-
-  .eeg-page .iteration-image {
-    height: 220px;
-  }
+  .eeg-page .grid-2,
+  .eeg-page .grid-3 { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .eeg-page .media { height: 320px; }
+  .eeg-page .iteration-image { height: 220px; }
 }
 `;
+
+const WIDE = "(max-width: 1020px) 100vw, 960px";
+const HALF = "(max-width: 640px) 100vw, 480px";
 
 const STEPS = [
   { img: step1, text: "1. Detect\nbrain activity" },
@@ -176,28 +84,17 @@ const PROBLEMS = [
   { title: "Difficulty recognizing patterns", desc: "Comparing past sessions and understanding changes over time can be challenging." },
 ];
 
+const NEEDS = [
+  { title: "Understanding over numbers", desc: "Users need explanations that help them understand what their brain activity means, rather than simply seeing numerical results." },
+  { title: "Simple session experience", desc: "Unnecessary interruptions and complex controls can make sessions less comfortable." },
+  { title: "Progress over time", desc: "Users need a way to compare previous sessions and recognize changes in their activity." },
+  { title: "Personalization", desc: "Different users have different goals, making flexible session experiences important." },
+];
+
 const COMPETITORS = [
-  {
-    name: "Headspace",
-    icon: headspace,
-    pos: "Guided meditation platform",
-    pros: ["Predefined training tracks", "Engaging UI"],
-    cons: ["Lacks raw biofeedback", "Limited hardware customizability"],
-  },
-  {
-    name: "Muse",
-    icon: muse,
-    pos: "EEG Biofeedback Headband",
-    pros: ["Real-time audio feedback", "Consumer-friendly visualization"],
-    cons: ["Tied to specific hardware", "Fixed exercise workflows"],
-  },
-  {
-    name: "Brainwear",
-    icon: brainwear,
-    pos: "Flexible Multi-Device EEG",
-    pros: ["Works with multiple hardware devices", "High flexibility"],
-    cons: ["Higher technical barrier", "Requires more context for data"],
-  },
+  { name: "Headspace", icon: headspace, pos: "Guided meditation platform", pros: ["Predefined training tracks", "Engaging UI"], cons: ["Lacks raw biofeedback", "Limited hardware customizability"] },
+  { name: "Muse", icon: muse, pos: "EEG Biofeedback Headband", pros: ["Real-time audio feedback", "Consumer-friendly visualization"], cons: ["Tied to specific hardware", "Fixed exercise workflows"] },
+  { name: "Brainwear", icon: brainwear, pos: "Flexible Multi-Device EEG", pros: ["Works with multiple hardware devices", "High flexibility"], cons: ["Higher technical barrier", "Requires more context for data"] },
 ];
 
 const ITERATIONS = [
@@ -208,202 +105,133 @@ const ITERATIONS = [
   { label: "5th", image: iter5, title: "Finalizing the Timeline View", description: "Only the signal’s highest and lowest points are shown in the graph background to avoid overwhelming the user with excessive data." },
 ];
 
-const NEEDS = [
-  { title: "Understanding over numbers", desc: "Users need explanations that help them understand what their brain activity means, rather than simply seeing numerical results." },
-  { title: "Simple session experience", desc: "Unnecessary interruptions and complex controls can make sessions less comfortable." },
-  { title: "Progress over time", desc: "Users need a way to compare previous sessions and recognize changes in their activity." },
-  { title: "Personalization", desc: "Different users have different goals, making flexible session experiences important." },
+const DECISIONS: {
+  title: string;
+  problem: string;
+  choice: string;
+  why: string;
+  image: StaticImageData;
+}[] = [
+  { title: "Readable color system", problem: "Results need to stay readable for users with visual impairments.", choice: "A WCAG-compliant palette.", why: "Improves readability.", image: colorSvg },
+  { title: "One overall result", problem: "Showing every performance level competes with the user's own result.", choice: "Highlight only the overall result.", why: "Users understand their EEG results at a glance.", image: sessionCircle },
+  { title: "Neutral score changes", problem: "Colored changes can read as a judgment.", choice: "Neutral arrows instead of colors.", why: "Keeps feedback non-judgmental.", image: updown },
+  { title: "Dedicated session types", problem: "Users have different goals.", choice: "Each session type has its own activities, measurements and insights.", why: "Results match the goal of the session.", image: sessionTypes },
+  { title: "Metrics with context", problem: "EEG metrics are hard to interpret without expertise.", choice: "Metric cards with descriptions.", why: "Explains what the numbers mean.", image: descriptions },
+  { title: "Simplified signal view", problem: "Full signal detail causes cognitive overload.", choice: "Highlight only signal highs and lows.", why: "Keeps the EEG wave look without dashboard fatigue.", image: oneSec },
 ];
+
+// Reminders for you. Hidden in production builds.
+function Todo({ text }: { text: string }) {
+  if (process.env.NODE_ENV === "production") return null;
+  return <div className="todo">TODO: {text}</div>;
+}
+
+function Video({ src, caption }: { src: string; caption?: string }) {
+  return (
+    <figure>
+      <div className="media">
+        <video src={src} autoPlay loop muted playsInline />
+      </div>
+      {caption && (
+        <figcaption>
+          <Typography variant="small">{caption}</Typography>
+        </figcaption>
+      )}
+    </figure>
+  );
+}
 
 export default function CaseStudy() {
   const [active, setActive] = useState(0);
   const pageRef = useRef<HTMLDivElement>(null);
+  const current = ITERATIONS[active];
 
+  // restarts the timer after a manual click
   useEffect(() => {
-    const timer = setInterval(() => setActive((i) => (i + 1) % ITERATIONS.length), 10000);
-    return () => clearInterval(timer);
-  }, []);
+    const timer = setTimeout(() => setActive((i) => (i + 1) % ITERATIONS.length), 10000);
+    return () => clearTimeout(timer);
+  }, [active]);
 
   // slow every video to 0.5x
   useEffect(() => {
     pageRef.current?.querySelectorAll("video").forEach((v) => (v.playbackRate = 0.5));
   }, []);
 
-  const current = ITERATIONS[active];
-
   return (
     <div className="eeg-page" ref={pageRef}>
       <style>{CSS}</style>
 
       <article className="detail-content">
-        <PageTitle title="Making brain activity easier to understand" />
 
-        <div className="project-meta-grid" data-section="Overview">
-          <MetaColumn
-            title="Overview"
-            className="min-[641px]:col-span-2"
-            items={[
-              "Transforming complex brain activity data into clear, accessible insights through simplified reporting, intuitive navigation, and focused session experiences.",
-            ]}
-          />
-          <SectionTitle
-            subtitle="Correctly explained their session results"
-            title="4 of 5"
-            captionPosition="bottom"
-          />
-        </div>
-
-        <hr className="border-black-20" />
-
-        {/* METADATA */}
-        <div className="project-meta-grid">
-          <MetaColumn title="Role" items={["UI/UX Designer", "Full-Stack Developer"]} />
-          <MetaColumn title="Focus" items={["Admin Tools", "Workflow Optimization"]} />
-          <MetaColumn title="Timeline" items={["Spring 2026"]} />
-        </div>
-
-        <figure>
-          <div className="cover" />
-        </figure>
-
-
-        {/* WHAT IS EEG */}
-        <section className="part" data-section="Background">
-          <SectionTitle subtitle="Background" title="So what is EEG, you may ask?" />
+        {/* 3. PROBLEM */}
+        <section className="part" data-section="Problem">
+          <SectionTitle subtitle="Problem" title="Accessing brain data is easy; understanding it is not." />
           <Text text="EEG measures electrical activity through electrodes placed on or near the scalp, revealing patterns of brain activity." />
           <figure className="full">
-            <Image src={whatisEEG} alt="What is EEG" sizes="(max-width: 1020px) 100vw, 960px" />
+            <Image src={whatisEEG} alt="What is EEG" sizes={WIDE} />
           </figure>
           <Text text="Traditionally used in clinical environments, consumer EEG devices have made this technology accessible outside clinical settings." />
-
-          <SubTitle title="Problem: Accessing brain data is easy; understanding it is not." />
-          <div className="project-meta-grid">
+          <div className="grid-3 meta">
             {PROBLEMS.map((p) => (
-              <SubTitle key={p.title} title={p.title} subtitle={p.desc} />
+              <SubText key={p.title} title={p.title} text={p.desc} />
             ))}
           </div>
         </section>
 
-        {/* SOLUTION */}
-        <section className="part" data-section="Solution">
-          <SectionTitle subtitle="Solution" title="Simplifying the EEG Experience" />
-          <SubTitle title="Core Flow" />
-          <div className="grid-2">
-            <figure>
-              <div className="media">
-                <video src="/videos/onboarding.mp4" autoPlay loop muted playsInline />
-              </div>
-              <figcaption>
-                <Typography variant="small">Learning to use headband</Typography>
-              </figcaption>
-            </figure>
-            <div className="grid-end">
-              <SubTitle
-                title="Understanding over numbers"
-                subtitle="The Home page displays assigned sessions and weekly progress, while the Sessions page lets users create custom routines."
-              />
-            </div>
-          </div>
-
-          <div className="grid-2">
-            <figure>
-              <div className="media">
-                <video src="/videos/onboarding.mp4" autoPlay loop muted playsInline />
-              </div>
-              <figcaption>
-                <Typography variant="small">Learning to use headband</Typography>
-              </figcaption>
-            </figure>
-            <div className="grid-end">
-              <SubTitle
-                title="Understanding over numbers"
-                subtitle="The Home page displays assigned sessions and weekly progress, while the Sessions page lets users create custom routines."
-              />
-            </div>
-          </div>
-
-          <div className="grid-2">
-            <figure>
-              <div className="media">
-                <video src="/videos/onboarding.mp4" autoPlay loop muted playsInline />
-              </div>
-              <figcaption>
-                <Typography variant="small">Learning to use headband</Typography>
-              </figcaption>
-            </figure>
-            <div className="grid-end">
-              <SubTitle
-                title="Understanding over numbers"
-                subtitle="The Home page displays assigned sessions and weekly progress, while the Sessions page lets users create custom routines."
-              />
-            </div>
-          </div>
-
-          <Text text="Records provide daily tracking with filters, while Analytics offers long-term trends to help users monitor progress." />
-        </section>
-
-        {/* RESEARCH */}
+        {/* 4. RESEARCH */}
         <section className="part" data-section="Research">
-          <SectionTitle subtitle="Research & Discovery" title="Who is the target audience?" />
-          <figure className="full">
-            <Image src={userSearch} alt="User search overview" sizes="(max-width: 1020px) 100vw, 960px" />
-          </figure>
-          <Text text="Interviews focused on adults (18+) interested in monitoring their own or their loved ones’ brain activity, with little to no prior EEG knowledge. The age requirement reflects the product's cost and intended adult market." />
-
+          <SectionTitle subtitle="Research & Discovery" title="What users need" />
+          <Todo text="Number of interviews and how you ran them." />
           <div className="grid-2">
             {NEEDS.map((n) => (
               <div className="box" key={n.title}>
-                <SubTitle title={n.title} subtitle={n.desc} />
+                <SubText title={n.title} text={n.desc} />
+              </div>
+            ))}
+          </div>
+
+          <SubTitle title="Competitors" />
+          <div className="grid-3">
+            {COMPETITORS.map((c) => (
+              <div className="box" key={c.name}>
+                <Image className="icon" src={c.icon} alt="" width={48} height={48} />
+                <SubTitle title={c.name} subtitle={c.pos} />
+                {c.pros.map((t) => (
+                  <Typography key={t} variant="small">+ {t}</Typography>
+                ))}
+                {c.cons.map((t) => (
+                  <Typography key={t} variant="small">− {t}</Typography>
+                ))}
               </div>
             ))}
           </div>
         </section>
 
-        {/* DESIGN DECISIONS */}
-        <section className="part" data-section="Design Decisions">
-          <SectionTitle subtitle="Design Decisions" title="Session and Report" />
-
-          <div className="grid-2">
-            <figure>
-              <Image src={colorSvg} alt="Color system" />
-              <figcaption>
-                <Typography variant="small">WCAG-compliant colors were carefully selected to improve readability for users with visual impairments.</Typography>
-              </figcaption>
-            </figure>
-            <figure>
-              <Image src={sessionCircle} alt="Overall result highlight" />
-              <figcaption>
-                <Typography variant="small">Instead of showing every performance level, highlight the user&apos;s overall result.</Typography>
-              </figcaption>
-            </figure>
+        {/* 5. DEFINE */}
+        <section className="part" data-section="Define">
+          <SectionTitle subtitle="Define" title="User, flow and scope" />
+          <figure className="full">
+            <Image src={userSearch} alt="Target audience overview" sizes={WIDE} />
+          </figure>
+          <Text text="Adults (18+) interested in monitoring their own or their loved ones’ brain activity, with little to no prior EEG knowledge. The age requirement reflects the product's cost and intended adult market." />
+          <SubTitle title="Core Flow" />
+          <div className="grid-3">
+            {STEPS.map((s) => (
+              <figure key={s.text}>
+                <Image src={s.img} alt="" sizes={HALF} />
+                <figcaption className="step">
+                  <Typography variant="small">{s.text}</Typography>
+                </figcaption>
+              </figure>
+            ))}
           </div>
+          <Todo text="What was in scope, and what did you cut?" />
+        </section>
 
-          <figure>
-            <Image src={updown} alt="Neutral score change indicators" />
-            <figcaption>
-              <Typography variant="small">Score changes use neutral arrows instead of colors to keep feedback non-judgmental</Typography>
-            </figcaption>
-          </figure>
-
-          <Text text="Each session type features a dedicated experience with tailored activities, measurements, and insights based on its specific goals." />
-          <figure className="full">
-            <Image src={sessionTypes} alt="Session types" sizes="(max-width: 1020px) 100vw, 960px" />
-          </figure>
-
-          <SubTitle title="Session Score" subtitle="An overall score helps users understand their EEG results at a glance" />
-          <figure>
-            <div className="media">
-              <video src="/videos/sessionScore.mp4" autoPlay loop muted playsInline />
-            </div>
-          </figure>
-
-          <SubTitle title="Metric Cards" />
-          <figure className="full">
-            <Image src={descriptions} alt="Report mockup" sizes="(max-width: 1020px) 100vw, 960px" />
-          </figure>
-          <Text text="Score changes use neutral arrows instead of colors to keep feedback non-judgmental" />
-
-          <SubTitle title="Showing actual data to user" subtitle="We balanced traditional EEG wave aesthetics with a simplified layout to avoid dashboard fatigue." />
+        {/* 6. EXPLORE */}
+        <section className="part" data-section="Explore">
+          <SectionTitle subtitle="Explore" title="Five iterations of the report" />
+          <Text text="We balanced traditional EEG wave aesthetics with a simplified layout to avoid dashboard fatigue." />
           <div className="box">
             <div className="iteration-image">
               <Image src={current.image} alt={`Iteration ${active + 1}`} fill style={{ objectFit: "contain" }} />
@@ -413,6 +241,7 @@ export default function CaseStudy() {
                 <button
                   key={it.label}
                   type="button"
+                  aria-pressed={i === active}
                   className={`iteration-btn${i === active ? " active" : ""}`}
                   onClick={() => setActive(i)}
                 >
@@ -422,60 +251,74 @@ export default function CaseStudy() {
             </div>
             <SubTitle title={current.title} subtitle={current.description} />
           </div>
-
-          <figure className="full">
-            <Image src={oneSec} alt="Final view" sizes="(max-width: 1020px) 100vw, 960px" />
-          </figure>
-          <Text text="Only signal highs and lows are highlighted in the background to prevent cognitive overload." />
+          <Todo text="Add sketches or wireframes, and ideas you rejected." />
         </section>
 
-        {/* FINAL UI */}
-        <section className="part" data-section="Final UI">
-          <SectionTitle subtitle="Final UI" title="Onboarding & Testing" />
-          <div className="grid-2">
-            <figure>
-              <div className="media">
-                <video src="/videos/onboarding.mp4" autoPlay loop muted playsInline />
+        {/* 7. KEY DECISIONS */}
+        <section className="part" data-section="Key Decisions">
+          <SectionTitle subtitle="Key Decisions" title="Session and Report" />
+          {DECISIONS.map((d) => (
+            <div className="part" key={d.title}>
+              <SubTitle title={d.title} />
+              <div className="grid-3">
+                <SubTitle title="Problem" subtitle={d.problem} />
+                <SubTitle title="Choice" subtitle={d.choice} />
+                <SubTitle title="Why" subtitle={d.why} />
               </div>
-              <figcaption>
-                <Typography variant="small">Learning to use headband</Typography>
-              </figcaption>
-            </figure>
-            <figure>
-              <div className="media">
-                <video src="/videos/onboarding2final.mp4" autoPlay loop muted playsInline />
-              </div>
-              <figcaption>
-                <Typography variant="small">Test session and see the result</Typography>
-              </figcaption>
-            </figure>
-          </div>
+              <figure className="full">
+                <Image src={d.image} alt={d.title} sizes={WIDE} />
+              </figure>
+            </div>
+          ))}
+          <Video src="/videos/sessionScore.mp4" caption="An overall score shows results at a glance" />
+          <Todo text="Add the options you considered for each decision." />
+        </section>
 
-          <SubTitle title="Sessions & Reports" />
+        {/* 8. TESTING */}
+        <section className="part" data-section="Testing">
+          <SectionTitle subtitle="Testing & Iteration" title="4 of 5 correctly explained their results" />
           <div className="grid-2">
-            <figure>
-              <div className="media">
-                <video src="/videos/homePage.mp4" autoPlay loop muted playsInline />
-              </div>
-            </figure>
-            <figure>
-              <div className="media">
-                <video src="/videos/sessions.mp4" autoPlay loop muted playsInline />
-              </div>
-            </figure>
+            {[ITERATIONS[0], ITERATIONS[4]].map((it, i) => (
+              <figure className="full" key={it.label}>
+                <Image src={it.image} alt={it.title} sizes={HALF} />
+                <figcaption>
+                  <Typography variant="small">{i === 0 ? "Before: 1st iteration" : "After: 5th iteration"}</Typography>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <Todo text="Test method, tasks, what failed and what you changed." />
+        </section>
+
+        {/* 9. FINAL DESIGN */}
+        <section className="part" data-section="Final Design">
+          <SectionTitle subtitle="Final Design" title="Onboarding, sessions and reports" />
+          <div className="grid-2">
+            <Video src="/videos/onboarding.mp4" caption="Learning to use headband" />
+            <Video src="/videos/onboarding2final.mp4" caption="Test session and see the result" />
+          </div>
+          <div className="grid-2">
+            <Video src="/videos/homePage.mp4" />
+            <Video src="/videos/sessions.mp4" />
           </div>
           <Text text="The Home page displays assigned sessions and weekly progress, while the Sessions page lets users create custom routines." />
-
-          <SubTitle title="Analysis & Records" />
           <div className="grid-2">
             <figure className="full">
-              <Image src={analysis} alt="Analysis" sizes="(max-width: 640px) 100vw, 480px" />
+              <Image src={analysis} alt="Analysis" sizes={HALF} />
             </figure>
             <figure className="full">
-              <Image src={records} alt="Records" sizes="(max-width: 640px) 100vw, 480px" />
+              <Image src={records} alt="Records" sizes={HALF} />
             </figure>
           </div>
           <Text text="Records provide daily tracking with filters, while Analytics offers long-term trends to help users monitor progress." />
+          <Todo text="Empty, error and loading states, responsive behavior, prototype link." />
+        </section>
+
+        {/* 10. OUTCOME */}
+        <section className="part" data-section="Outcome">
+          <SectionTitle subtitle="Outcome & Reflection" title="What I learned" />
+          <Text text="4 of 5 participants correctly explained their session results." />
+          <Todo text="What you'd change, what you learned, next steps." />
         </section>
       </article>
     </div>

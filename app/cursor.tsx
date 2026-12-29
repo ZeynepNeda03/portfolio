@@ -58,7 +58,7 @@ html.has-custom-cursor * {
   top: -200px;
   width: 400px;
   height: 400px;
-  background: #C70000;
+  background: var(--color-black-100, #383838);
   transform-origin: 200px 200px;
   --r: 0deg;
   transform: rotate(var(--r));
@@ -103,7 +103,7 @@ html.has-custom-cursor * {
   left: 7px;
   top: 0;
   white-space: nowrap;
-  color: #C70000;
+  color: var(--color-black-100, #383838);
 
   opacity: 0;
   transform: translate(-10px, -50%);
@@ -422,6 +422,13 @@ export default function Cursor({
     window.addEventListener("pointerdown", onDown);
     window.addEventListener("pointerup", onUp);
     window.addEventListener("scroll", refresh, { passive: true });
+    window.addEventListener("transitionend", refresh); // sliding covers
+    const observer = new MutationObserver(refresh); // next case study, open, close
+    observer.observe(document.body, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["data-cursor"],
+    });
     document.documentElement.addEventListener("mouseleave", onLeave);
     document.documentElement.addEventListener("mouseenter", onEnter);
 
@@ -430,6 +437,8 @@ export default function Cursor({
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("scroll", refresh);
+      window.removeEventListener("transitionend", refresh);
+      observer.disconnect();
       window.clearTimeout(timer);
       document.documentElement.removeEventListener("mouseleave", onLeave);
       document.documentElement.removeEventListener("mouseenter", onEnter);
