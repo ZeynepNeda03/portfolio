@@ -190,7 +190,7 @@ export default function CaseStudy() {
         {/* 4. RESEARCH */}
         <section className="part" data-section="Research">
           <SectionTitle subtitle="Research" title="Exploring what users value" />
-          <Text text="Interviews with potential users conducted by the two psychology students." />
+          <Text text="Interviews conducted by two psychology students with potential users." />
 
           <div className="grid grid-cols-3 md:grid-cols-6 gap-3 mt-8 mb-8">
             <div className="col-span-1 flex flex-col gap-2">
@@ -216,9 +216,36 @@ export default function CaseStudy() {
             </div>
           </div>
 
-          <Text text="Participants tested different applications and shared their thoughts on the features, layouts, 
-          interactions, and visual elements they preferred." />
+          <Text text="Participants evaluated different apps, sharing preferences on features, layouts, interactions, and visuals. 
+          Target users are diverse, digitally independent, and financially able to access digital health technologies." />
 
+          <div className="grid grid-cols-6 mt-6">
+            {/* App name */}
+            <div className="col-span-1 flex flex-col gap-3">
+              <Typography variant="h3">Headspace</Typography>
+            </div>
+            <Text text="is although not an EEG app, it makes wellness approachable through simple navigation and friendly visuals, 
+              while its basic tracking leaves room for more meaningful data insights." className="col-span-5" />
+          </div>
+
+          <div className="grid grid-cols-6 mt-2">
+            {/* App name */}
+            <div className="col-span-1 flex flex-col gap-3">
+              <Typography variant="h3">Muse</Typography>
+            </div>
+            <Text text="has interactive meditations and real-time EEG feedback, 
+            but its data-heavy reports could cause difficulty to navigate." className="col-span-5" />
+          </div>
+
+          <div className="grid grid-cols-6 mt-3 mb-3">
+            {/* App name */}
+            <div className="col-span-1 flex flex-col gap-2">
+              <Typography variant="h3">Brainwear</Typography>
+            </div>
+            <Text text="links EEG measurements to cognitive performance, but its technical, metric-heavy interface that could 
+            overwhelm first-time users." className="col-span-5" />
+          </div>
+          <Text text="The takeaway was that users want clinical depth without analyst-level complexity—guided calm paired with plain-language EEG summaries." />
         </section>
 
         {/* 5. DEFINE */}

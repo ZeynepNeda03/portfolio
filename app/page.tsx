@@ -716,7 +716,7 @@ const PROJECTS = [
     id: "brain-activity",
     company: "EEG",
     navTitle: "EEG",
-    tags: ["HealthTech", "Data"],
+    tags: ["HealthTech"],
     title: "| Making EEG Understandable",
     status: "Handed off",
     href: "/eeg",
@@ -726,7 +726,7 @@ const PROJECTS = [
     id: "food-travel",
     company: "adhd",
     navTitle: "Instead",
-    tags: ["AI", "Wellbeing"],
+    tags: ["AIHealth"],
     title: "| Project title",
     status: "In progress",
     href: "/eeg1",
@@ -736,7 +736,7 @@ const PROJECTS = [
     id: "elonky",
     company: "Elonky",
     navTitle: "Elonky",
-    tags: ["B2B", "AdminTools"],
+    tags: ["AdminTools"],
     title: "| Editing the homepage without code",
     status: "Shipped",
     href: "/elonky",
@@ -745,8 +745,8 @@ const PROJECTS = [
   {
     id: "discovery",
     company: "Discovery",
-    navTitle: "Route Discovery",
-    tags: ["TravelTech", "Tag"],
+    navTitle: "Route",
+    tags: ["TravelTech"],
     title: "| Project title",
     status: "Coming soon",
     href: "/discovery",
@@ -758,7 +758,7 @@ const PROJECTS = [
     navTitle: "About Me",
     tags: ["About"],
     title: "| About Me",
-    status: "Introduction",
+    status: "Intro",
     href: "/about",
     image: undefined,
   },
@@ -1246,7 +1246,7 @@ export default function Page() {
           onClick={goHome}
         >
           <Typography variant={!detailOpen && slide === 0 ? "h2" : "caption"}>
-            Introduction
+            Intro
           </Typography>
         </button>
 

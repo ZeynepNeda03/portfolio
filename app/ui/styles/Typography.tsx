@@ -28,7 +28,7 @@ const styles = {
     "font-headline text-[15px] font-normal leading-[1.4] tracking-[-1%] text-black-100",
 
   text:
-    "font-satoshi text-[15px] font-medium leading-[1.5] tracking-[-2%] text-black-60",
+    "font-satoshi text-[15px] font-medium leading-[1.4] tracking-[-2%] text-black-60",
 
   caption:
     "font-headline text-[clamp(0.8125rem,1.3vw,0.875rem)] font-normal leading-[1.43] tracking-[-1%] text-black-40",
