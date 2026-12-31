@@ -90,7 +90,7 @@ export function Text({
 }: TitleProps) {
     return (
         <div
-            className={`flex flex-col gap-1 mb-1! ${alignment === "center" ? "items-center text-center" : "items-start"
+            className={`flex flex-col gap-1 mb-2! ${alignment === "center" ? "items-center text-center" : "items-start"
                 } ${className}`}
         >
             <Typography variant="text">{text}</Typography>

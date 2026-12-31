@@ -1,10 +1,25 @@
 import type { Metadata } from "next";
 import Cursor from "@/app/cursor";
 import "./globals.css";
-import { Stack_Sans_Headline } from "next/font/google";
+import { Stack_Sans_Headline, Lora, Playfair_Display, Bricolage_Grotesque } from "next/font/google";
 
 const headlineFont = Stack_Sans_Headline({
   variable: "--font-stack-sans-headline",
+  subsets: ["latin"],
+});
+
+const playfairFont = Playfair_Display({
+  variable: "--font-playfair",
+  subsets: ["latin"],
+});
+
+const loraFont = Lora({
+  variable: "--font-lora",
+  subsets: ["latin"],
+});
+
+const bricolageFont = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin"],
 });
 

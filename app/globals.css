@@ -5,13 +5,13 @@
   --font-headline: var(--font-stack-sans-headline);
   --font-satoshi: "Satoshi", sans-serif;
 
-  --color-black-100: #383838;
-  --color-black-80: #383838cc;
-  --color-black-60: #38383899;
-  --color-black-40: #38383866;
-  --color-black-20: #38383833;
-  --color-black-10: #3838381a;
-  --color-black-5: #3838380d;
+  --color-black-100: #353E43;
+  --color-black-80: #353E43cc;
+  --color-black-60: #353E4399;
+  --color-black-40: #353E4366;
+  --color-black-20: #353E4333;
+  --color-black-10: #353E431a;
+  --color-black-5: #353E430d;
 }
 
 html,

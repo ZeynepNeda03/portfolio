@@ -167,42 +167,6 @@ export default function Elonky() {
 
       <main>
         <article className="detail-content">
-          <PageTitle title="Editing the homepage without code" />
-
-          {/* OVERVIEW + RESULT */}
-          <div className="project-meta-grid" data-section="Overview">
-            <MetaColumn
-              title="Overview"
-              className="min-[641px]:col-span-2"
-              items={[
-                "Designed and developed a homepage management tool that allows administrators to organize, customize, and update homepage content through an intuitive interface, without requiring code changes.",
-              ]}
-            />
-            <SectionTitle
-              subtitle="Content update time from"
-              title="2 days to 10 minutes"
-              captionPosition="bottom"
-            />
-          </div>
-          <hr className="border-black-20" />
-          {/* METADATA */}
-          <div className="project-meta-grid" data-section="Role">
-            <MetaColumn
-              title="Role"
-              items={[
-                "Product Designer",
-                "UI/UX Designer",
-                "Full-Stack Developer",
-              ]}
-            />
-
-            <MetaColumn
-              title="Focus"
-              items={["Admin Tools", "Workflow Optimization"]}
-            />
-
-            <MetaColumn title="Timeline" items={["Spring 2026"]} />
-          </div>
 
           {/* IMAGES */}
           <figure className="project-image" data-section="Designs">

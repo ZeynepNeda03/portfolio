@@ -13,7 +13,7 @@ import descriptions from "@/app/images/descriptions.svg";
 import oneSec from "@/app/images/oneSec.svg";
 import records from "@/app/images/records.png";
 import analysis from "@/app/images/analysis.png";
-import whatisEEG from "@/app/images/whatisEEG.png";
+
 import userSearch from "@/app/images/user_search.svg";
 import sessionTypes from "@/app/images/sessionTypes.svg";
 import colorSvg from "@/app/images/color.svg";
@@ -24,22 +24,26 @@ import iter2 from "@/app/images/2ndIteration.svg";
 import iter3 from "@/app/images/3rdIteration.svg";
 import iter4 from "@/app/images/4thIteration.svg";
 import iter5 from "@/app/images/5thIteration.svg";
-import muse from "@/app/images/muse.webp";
-import brainwear from "@/app/images/brainwear.webp";
-import headspace from "@/app/images/headspace.png";
+
+import VideoTextSection from "../ui/components/VideoText";
+
+import whatisEEG from "@/app/images/eeg/whatiseeg.svg";
+import muse from "@/app/images/eeg/muse.svg";
+import brainwear from "@/app/images/eeg/brainwear.svg";
+import headspace from "@/app/images/eeg/headspace.svg";
 
 const CSS = `
 .eeg-page,
 .eeg-page * { box-sizing: border-box; }
 .eeg-page { width: 100%; min-height: 100vh; }
 .eeg-page .detail-content { width: 100%; min-width: 0; padding-bottom: 120px;}
-.eeg-page .part { margin-top: 64px; }
+.eeg-page .part { margin-bottom: 120px; }
 
 .eeg-page .grid-2,
 .eeg-page .grid-3 { display: grid; gap: 12px; margin: 12px 0; }
 .eeg-page .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .eeg-page .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.eeg-page .meta { gap: 48px; margin: 24px 0; }
+.eeg-page .meta { gap: 24px; margin: 12px 0px 12px 0; }
 
 .eeg-page figure { min-width: 0; margin: 12px 0; }
 .eeg-page img { display: block; max-width: 100%; height: auto; margin-inline: auto; }
@@ -84,19 +88,6 @@ const PROBLEMS = [
   { title: "Difficulty recognizing patterns", desc: "Comparing past sessions and understanding changes over time can be challenging." },
 ];
 
-const NEEDS = [
-  { title: "Understanding over numbers", desc: "Users need explanations that help them understand what their brain activity means, rather than simply seeing numerical results." },
-  { title: "Simple session experience", desc: "Unnecessary interruptions and complex controls can make sessions less comfortable." },
-  { title: "Progress over time", desc: "Users need a way to compare previous sessions and recognize changes in their activity." },
-  { title: "Personalization", desc: "Different users have different goals, making flexible session experiences important." },
-];
-
-const COMPETITORS = [
-  { name: "Headspace", icon: headspace, pos: "Guided meditation platform", pros: ["Predefined training tracks", "Engaging UI"], cons: ["Lacks raw biofeedback", "Limited hardware customizability"] },
-  { name: "Muse", icon: muse, pos: "EEG Biofeedback Headband", pros: ["Real-time audio feedback", "Consumer-friendly visualization"], cons: ["Tied to specific hardware", "Fixed exercise workflows"] },
-  { name: "Brainwear", icon: brainwear, pos: "Flexible Multi-Device EEG", pros: ["Works with multiple hardware devices", "High flexibility"], cons: ["Higher technical barrier", "Requires more context for data"] },
-];
-
 const ITERATIONS = [
   { label: "1st", image: iter1, title: "Establishing the Baseline", description: "Early exploration focused on structuring raw timeline data into readable frequency metrics without overwhelming the user." },
   { label: "2nd", image: iter2, title: "Refining Data Grouping", description: "Feedback indicated that raw timelines felt too clinical. We reorganized metrics into distinct visual blocks to improve clarity." },
@@ -112,13 +103,13 @@ const DECISIONS: {
   why: string;
   image: StaticImageData;
 }[] = [
-  { title: "Readable color system", problem: "Results need to stay readable for users with visual impairments.", choice: "A WCAG-compliant palette.", why: "Improves readability.", image: colorSvg },
-  { title: "One overall result", problem: "Showing every performance level competes with the user's own result.", choice: "Highlight only the overall result.", why: "Users understand their EEG results at a glance.", image: sessionCircle },
-  { title: "Neutral score changes", problem: "Colored changes can read as a judgment.", choice: "Neutral arrows instead of colors.", why: "Keeps feedback non-judgmental.", image: updown },
-  { title: "Dedicated session types", problem: "Users have different goals.", choice: "Each session type has its own activities, measurements and insights.", why: "Results match the goal of the session.", image: sessionTypes },
-  { title: "Metrics with context", problem: "EEG metrics are hard to interpret without expertise.", choice: "Metric cards with descriptions.", why: "Explains what the numbers mean.", image: descriptions },
-  { title: "Simplified signal view", problem: "Full signal detail causes cognitive overload.", choice: "Highlight only signal highs and lows.", why: "Keeps the EEG wave look without dashboard fatigue.", image: oneSec },
-];
+    { title: "Readable color system", problem: "Results need to stay readable for users with visual impairments.", choice: "A WCAG-compliant palette.", why: "Improves readability.", image: colorSvg },
+    { title: "One overall result", problem: "Showing every performance level competes with the user's own result.", choice: "Highlight only the overall result.", why: "Users understand their EEG results at a glance.", image: sessionCircle },
+    { title: "Neutral score changes", problem: "Colored changes can read as a judgment.", choice: "Neutral arrows instead of colors.", why: "Keeps feedback non-judgmental.", image: updown },
+    { title: "Dedicated session types", problem: "Users have different goals.", choice: "Each session type has its own activities, measurements and insights.", why: "Results match the goal of the session.", image: sessionTypes },
+    { title: "Metrics with context", problem: "EEG metrics are hard to interpret without expertise.", choice: "Metric cards with descriptions.", why: "Explains what the numbers mean.", image: descriptions },
+    { title: "Simplified signal view", problem: "Full signal detail causes cognitive overload.", choice: "Highlight only signal highs and lows.", why: "Keeps the EEG wave look without dashboard fatigue.", image: oneSec },
+  ];
 
 // Reminders for you. Hidden in production builds.
 function Todo({ text }: { text: string }) {
@@ -165,46 +156,69 @@ export default function CaseStudy() {
 
         {/* 3. PROBLEM */}
         <section className="part" data-section="Problem">
-          <SectionTitle subtitle="Problem" title="Accessing brain data is easy; understanding it is not." />
-          <Text text="EEG measures electrical activity through electrodes placed on or near the scalp, revealing patterns of brain activity." />
+          <SectionTitle subtitle="Problem" title="Accessing brain data is easy; understanding is not." />
+          <Text text="EEG (electroencephalogram) measures electrical activity through electrodes placed on or near the scalp, revealing patterns of brain activity." />
           <figure className="full">
             <Image src={whatisEEG} alt="What is EEG" sizes={WIDE} />
           </figure>
-          <Text text="Traditionally used in clinical environments, consumer EEG devices have made this technology accessible outside clinical settings." />
+          <Text text="Traditionally used in clinical environments, consumer EEG devices have made this technology accessible outside clinical settings, but..." />
           <div className="grid-3 meta">
             {PROBLEMS.map((p) => (
               <SubText key={p.title} title={p.title} text={p.desc} />
             ))}
           </div>
+          <SectionTitle title="Solution: Data to make sense" />
+          <Text text="For someone without a background in neuroscience, raw EEG signals don't tell much of a story. The goal 
+          was to bridge that gap by turning complex brain activity into meaningful, easy-to-understand insights." />
+          <Text text="This approach carries through the entire experience, from device setup to session tracking 
+          and result interpretation." />
+
+          <VideoTextSection
+            video="/videos/coreflow1.mp4"
+            title="Connect the device"
+            text="If the device is not connected, the app guides users to connect it and check the signal quality."
+          />
+
+          <VideoTextSection
+            video="/videos/coreflow2.mp4"
+            title="Start the session"
+            text="Once the device is connected, users can start a session and follow the on-screen instructions."
+          />
+
         </section>
 
         {/* 4. RESEARCH */}
         <section className="part" data-section="Research">
-          <SectionTitle subtitle="Research & Discovery" title="What users need" />
-          <Todo text="Number of interviews and how you ran them." />
-          <div className="grid-2">
-            {NEEDS.map((n) => (
-              <div className="box" key={n.title}>
-                <SubText title={n.title} text={n.desc} />
+          <SectionTitle subtitle="Research" title="Exploring what users value" />
+          <Text text="Interviews with potential users conducted by the two psychology students." />
+
+          <div className="grid grid-cols-3 md:grid-cols-6 gap-3 mt-8 mb-8">
+            <div className="col-span-1 flex flex-col gap-2">
+              <Typography variant="small">Age between</Typography>
+              <Typography variant="text">18–45</Typography>
+            </div>
+
+            <div className="col-span-2 flex flex-col gap-2">
+              <Typography variant="small">Apps tested</Typography>
+
+              <div className="flex w-fit items-center justify-start gap-2">
+                <Image src={headspace} alt="Headspace" className="w-10 h-10 object-contain drop-shadow-[0_2px_4px_rgba(53,62,67,0.15)]" />
+                <Image src={muse} alt="Muse" className="w-10 h-10 object-contain drop-shadow-[0_2px_4px_rgba(53,62,67,0.15)]" />
+                <Image src={brainwear} alt="Brainwear" className="w-10 h-10 object-contain drop-shadow-[0_2px_4px_rgba(53,62,67,0.15)]" />
               </div>
-            ))}
+            </div>
+
+            <div className="col-span-3 md:col-span-3 flex flex-col gap-2">
+              <Typography variant="small">Backgrounds</Typography>
+              <Typography variant="text">
+                #Student #FirstTimeEEGUsers #FamiliarWithHealthTech #FamilyCaregiver
+              </Typography>
+            </div>
           </div>
 
-          <SubTitle title="Competitors" />
-          <div className="grid-3">
-            {COMPETITORS.map((c) => (
-              <div className="box" key={c.name}>
-                <Image className="icon" src={c.icon} alt="" width={48} height={48} />
-                <SubTitle title={c.name} subtitle={c.pos} />
-                {c.pros.map((t) => (
-                  <Typography key={t} variant="small">+ {t}</Typography>
-                ))}
-                {c.cons.map((t) => (
-                  <Typography key={t} variant="small">− {t}</Typography>
-                ))}
-              </div>
-            ))}
-          </div>
+          <Text text="Participants tested different applications and shared their thoughts on the features, layouts, 
+          interactions, and visual elements they preferred." />
+
         </section>
 
         {/* 5. DEFINE */}

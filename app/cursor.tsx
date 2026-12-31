@@ -16,13 +16,13 @@ html.has-custom-cursor * {
 }
 
 ::selection {
-  background: #000000;
-  color: #FFFFFF !important;
+  background: #4285F4;
+  color: #000000 !important;
 }
 
 ::-moz-selection {
-  background: #000000;
-  color: #FFFFFF !important;
+  background: #285F4;
+  color: #000000 !important;
 }
 
 .cur {
@@ -58,7 +58,7 @@ html.has-custom-cursor * {
   top: -200px;
   width: 400px;
   height: 400px;
-  background: var(--color-black-100, #383838);
+  background: #4285F4;
   transform-origin: 200px 200px;
   --r: 0deg;
   transform: rotate(var(--r));
@@ -103,7 +103,7 @@ html.has-custom-cursor * {
   left: 7px;
   top: 0;
   white-space: nowrap;
-  color: var(--color-black-100, #383838);
+  color: #4285F4;
 
   opacity: 0;
   transform: translate(-10px, -50%);
