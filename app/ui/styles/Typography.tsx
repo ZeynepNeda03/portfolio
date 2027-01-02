@@ -19,7 +19,7 @@ const styles = {
     "font-headline text-[clamp(1.65rem,2.3vw,1.85rem)] font-normal leading-[1.2] tracking-[-1%] text-black-100",
 
   h1:
-    "font-headline text-[clamp(1.65rem,2.3vw,1.85rem)] font-normal leading-[1.2] tracking-[-1%] text-black-100",
+    "font-headline text-[clamp(1.5rem,1.45rem+0.22vw,1.625rem)] font-normal leading-[1.25] tracking-[-1%] text-black-100",
 
   h2:
     "font-headline text-[clamp(1.25rem,1.7vw,1.375rem)] font-normal leading-[1.25] tracking-[-0.5%] text-black-100",
